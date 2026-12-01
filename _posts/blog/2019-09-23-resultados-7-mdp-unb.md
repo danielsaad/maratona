@@ -43,8 +43,8 @@ Abaixo seguem os melhores colocados em cada modalidade, os autores dos problemas
 
 ## Recursos 
 
-- [Caderno de Problemas]({{site.url}}/assets/7-mdp-unb/Maratona.pdf);
-- [Editorial]({{site.url}}/assets/7-mdp-unb/Tutoriais.pdf);
+- [Caderno de Problemas]({{site.url}}/assets/7-mdp-unb/maratona.pdf);
+- [Editorial]({{site.url}}/assets/7-mdp-unb/tutoriais.pdf);
 - [Scoreboard Presencial]({{site.url}}/assets/7-mdp-unb/scoreboard.pdf); 
 - [Estatísticas Presencial]({{site.url}}/assets/7-mdp-unb/statistics.pdf); 
 - [Scoreboard Remoto]({{site.url}}/assets/7-mdp-unb/scoreboard-cf.pdf).
