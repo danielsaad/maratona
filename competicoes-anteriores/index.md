@@ -3,6 +3,16 @@ title: Competições Anteriores
 layout: page
 description: Competições anteriores
 ---
+## [I Maratona Padawan de Programação do IFB (17/10/2026)]({{site.url}}{% link _posts/blog/2026-10-19-1-mdp-padawan-ifb-resultados.md %})
+
+## [XIV Maratona UnB de Programação (25/09/2026)]({{site.url}}{% link _posts/blog/2026-09-29-14-mdp-unb-resultados.md %})
+
+## [Seletiva UnB 2026 (27/06/2026)]({{site.url}}{% link _posts/blog/2026-06-28-seletiva-unb-2026-resultados.md %})
+
+## [XI Maratona de Programação do IFB (20/06/2026)]({{site.url}}{% link _posts/blog/2026-06-20-11-mdp-ifb-resultados.md %})
+
+## [VIII Competição Feminina de Programação da UnB (13/06/2026)]({{site.url}}{% link _posts/blog/2026-06-13-8-mfp-unb-resultados.md %})
+
 ## [II Maratona SBC de Programação do Cerrado]({{site.url}}{% link _posts/blog/2026-04-26-2-mdp-cerrado-resultados.md %})
 
 ## [Seletiva UnB 2025]({{site.url}}{% link _posts/blog/2025-07-21-seletiva-unb-2025-resultados.md %})
@@ -34,6 +44,8 @@ description: Competições anteriores
 - [Upsolving](https://codeforces.com/group/btcK4I5D5f/contest/476090)
 - [Fotos](https://tinyurl.com/ximaratonaunb)
 
+## [Maratona Fraldinha de Programação IESB 2023 (15/07/2023)]({{site.url}}{% link _posts/blog/2023-07-16-maratona-fraldinha-iesb-2023-resultados.md %})
+
 ## Seletiva UnB 2023 (01/07/2023) <a name="seletiva-unb-2023">
 
 - [Caderno de Problemas]({{site.url}}/assets/seletiva-unb-2023/maratona.pdf)
@@ -59,6 +71,11 @@ description: Competições anteriores
 - [Estatísticas]({{site.url}}/assets/10-mdp-unb/estatisticas.pdf)
 - [Upsolving](https://codeforces.com/group/btcK4I5D5f/contest/396683) 
 
+## [IX Maratona UnB de Programação (29/09/2021)]({{site.url}}{% link _posts/blog/2021-09-29-9-mdp-unb-resultados.md %})
+
+## [VI Maratona de Programação do IFB (28/08/2021)]({{site.url}}{% link _posts/blog/2021-08-28-6-mdp-ifb-resultados.md %})
+
+## [VIII Maratona UnB de Programação (19/12/2020)]({{site.url}}{% link _posts/blog/2020-12-19-resultados-8-mdp-unb.md %})
 
 ## XXV Maratona SBC de Programação - 1° Fase (15/11/2020) <a name="mdp-sbc-2020-1-fase">
 
