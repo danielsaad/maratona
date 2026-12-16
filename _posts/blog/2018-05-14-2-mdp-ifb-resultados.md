@@ -17,7 +17,16 @@ Gostaríamos de agradecer a todas as equipes que participaram da **II Maratona d
 
 Tivemos alguns problemas técnicos no início, mas depois tudo ocorreu bem.
 
-Vocês vão poder encontrar o placar final, caderno de problemas, entradas e saídas e as estatísticas de submissão neste link: [resultado]({{site.url}}/competicoes-anteriores/#2-mdp-ifb)
+Vocês podem conferir o placar final, caderno de problemas, entradas e saídas e as estatísticas de submissão abaixo.
+
+## Recursos
+
+- [Scoreboard Presencial]({{site.url}}/assets/2-maratona-de-programacao-ifb/scoreboard-presencial.pdf)
+- [Scoreboard Online]({{site.url}}/assets/2-maratona-de-programacao-ifb/scoreboard-online.pdf)
+- [Scoreboard Geral]({{site.url}}/assets/2-maratona-de-programacao-ifb/scoreboard.pdf)
+- [Estatísticas]({{site.url}}/assets/2-maratona-de-programacao-ifb/estatisticas.pdf)
+- [Caderno de Problemas]({{site.url}}/assets/2-maratona-de-programacao-ifb/caderno-de-problemas.pdf)
+- [Entradas e Saídas](http://200.130.152.84/data/2-mdp-ifb/entradas-e-saidas/)
 
 Além disso, gostaríamos de agradecer mais uma vez a imensa colaboração dos professores Edson Alves e Matheus Faria da UnB/FGA que ajudaram em todos os aspectos da preparação do contest.
 
