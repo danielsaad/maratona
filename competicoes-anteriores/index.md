@@ -12,6 +12,7 @@ description: Competições anteriores
 
 ## 2026
 
+- [IX Competição Feminina de Programação da UnB (05/12/2026)]({{site.url}}{% link _posts/blog/2026-12-23-9-cfp-unb-resultados.md %})
 - [I Maratona Padawan de Programação do IFB (17/10/2026)]({{site.url}}{% link _posts/blog/2026-10-19-1-mdp-padawan-ifb-resultados.md %})
 - [XIV Maratona UnB de Programação (25/09/2026)]({{site.url}}{% link _posts/blog/2026-09-29-14-mdp-unb-resultados.md %})
 - [Seletiva UnB 2026 (27/06/2026)]({{site.url}}{% link _posts/blog/2026-06-28-seletiva-unb-2026-resultados.md %})

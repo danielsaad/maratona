@@ -1,0 +1,1327 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Runs — todas as submissões — IX Competição Feminina de Programação da UnB</title>
+<style>
+:root{color-scheme:light}
+/* shared/ui.css — identidade visual do MOJ (limpa, moderna, sem framework).
+   Tokens e nomes de classe estáveis: as páginas de contest reusam estes. */
+:root {
+  --blue:#2b6cb0; --blue-dark:#1c4e86; --blue-soft:#e8f0fb; --blue-bg:#f5f8fc;
+  --accent:#6d5cff; --purple:#6d5cff; --ink:#19222e; --muted:#64748b; --line:#e6ebf3;
+  --ok:#15803d; --ok-bg:#dcfce7; --err:#be1241; --err-bg:#ffe1e8;
+  --warn:#9a6700; --warn-bg:#fdf3d3; --card:#ffffff; --radius:14px;
+  --page-max:1600px; /* teto da largura da página (container + barras); adapta abaixo, centraliza acima */
+  --shadow:0 1px 2px rgba(20,40,80,.04), 0 6px 20px rgba(20,40,80,.06);
+  --shadow-sm:0 1px 3px rgba(20,40,80,.07);
+  --mono:"JetBrains Mono","Fira Mono","DejaVu Sans Mono",Consolas,monospace;
+}
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; -webkit-text-size-adjust:100%; }
+body { margin:0; color:var(--ink); line-height:1.6; font-size:16px;
+  overflow-x:clip;  /* rolagem lateral vive nos contêineres (.chart-wrap etc.), nunca no body */
+  font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+  background:linear-gradient(180deg,#eef3fb 0%,var(--blue-bg) 240px,var(--blue-bg)) no-repeat; }
+a { color:var(--blue); text-decoration:none; } a:hover { color:var(--blue-dark); text-decoration:underline; }
+h1,h2,h3 { line-height:1.25; letter-spacing:-.01em; }
+.container { max-width:var(--page-max); margin:0 auto; padding:1.4rem 1.2rem 3rem; }
+
+/* topbar */
+.topbar { background:linear-gradient(105deg,#163a6b 0%,var(--blue-dark) 45%,var(--blue) 100%);
+  color:#fff; box-shadow:0 2px 16px rgba(20,40,80,.18); position:sticky; top:0; z-index:50; }
+.topbar .bar { max-width:var(--page-max); margin:0 auto; padding:.7rem 1.2rem; display:flex;
+  align-items:center; gap:1rem; flex-wrap:wrap; }
+.topbar .brand { display:flex; align-items:center; gap:.55rem; font-weight:800; font-size:1.2rem;
+  letter-spacing:-.02em; color:#fff; }
+.topbar .brand:hover { text-decoration:none; opacity:.95; }
+.topbar .brand img { height:34px; filter:drop-shadow(0 1px 3px rgba(0,0,0,.25)); }
+.topbar .slogan { opacity:.8; font-weight:400; font-size:.82rem; }
+.topbar .spacer { flex:1; }
+.topbar a { color:#eaf2ff; opacity:.92; font-weight:500; } .topbar a:hover { opacity:1; color:#fff; }
+/* login do treino: "Criar conta" e "Esqueceu?" (renderAuthArea); no celular empilham numa coluna estreita ao lado do
+   Entrar (com os campos partindo de 70px, cabe em 360px nos três idiomas). O link dentro da caixa de erro leva a cor dela (o claro do topo some no rosa). */
+.topbar .auth-links { display:inline-flex; align-items:center; gap:.7rem; }
+.topbar .auth-links a[hidden] { display:none; }
+.topbar .error-box a.auth-forgot-err { color:var(--err); opacity:1; font-weight:700; text-decoration:underline; white-space:nowrap; }
+.topbar .navlinks a.active { opacity:1; color:#fff; font-weight:700; text-decoration:underline; text-underline-offset:5px; text-decoration-thickness:2px; }
+.badge-beta { background:var(--accent); color:#fff; font-size:.62rem; padding:.12rem .42rem;
+  border-radius:999px; font-weight:800; letter-spacing:.06em; vertical-align:middle;
+  box-shadow:0 1px 6px rgba(109,92,255,.5); }
+.navlinks { display:flex; gap:1.1rem; flex-wrap:wrap; align-items:center; font-size:.95rem; }
+.contest-title { font-weight:800; font-size:1.05rem; }
+.countdown { font-variant-numeric:tabular-nums; font-weight:700; }
+
+/* seletor de idioma (sutil, não botões) */
+.lang-toggle { display:inline-flex; align-items:center; gap:.1rem; }
+.lang-toggle .lang-opt { background:none; border:0; cursor:pointer; color:#eaf2ff; opacity:.5;
+  font-size:.8rem; font-weight:600; line-height:1; padding:.15rem .3rem; border-radius:6px;
+  transition:opacity .12s, background .12s; }
+.lang-toggle .lang-opt:hover { opacity:.85; background:rgba(255,255,255,.08); }
+.lang-toggle .lang-opt.active { opacity:1; color:#fff; font-weight:800;
+  text-decoration:underline; text-underline-offset:3px; text-decoration-thickness:2px; }
+
+/* menu do usuário (avatar ▾ -> dropdown) */
+.user-menu { position:relative; display:inline-flex; }
+.user-menu-btn { display:inline-flex; align-items:center; gap:.45rem; background:none; border:0;
+  color:#fff; font-size:.95rem; font-weight:600; cursor:pointer; padding:.25rem .4rem;
+  border-radius:10px; transition:background .12s; }
+.user-menu-btn:hover { background:rgba(255,255,255,.14); }
+.user-menu-btn .caret { font-size:.7rem; opacity:.8; transition:transform .12s; }
+.user-menu-btn[aria-expanded="true"] .caret { transform:rotate(180deg); }
+.menu-panel { position:absolute; right:0; top:calc(100% + .4rem); min-width:12.5rem; max-width:calc(100vw - 16px);
+  background:var(--card); color:var(--ink); border:1px solid var(--line); border-radius:12px;
+  box-shadow:var(--shadow); z-index:60; padding:.3rem; display:none; }
+.menu-panel.open { display:block; }
+.menu-panel .menu-item { display:flex; align-items:center; gap:.5rem; width:100%; box-sizing:border-box;
+  text-align:left; background:none; border:0; color:var(--ink); opacity:1; font-size:.9rem;
+  font-weight:500; padding:.5rem .6rem; border-radius:8px; cursor:pointer; text-decoration:none; }
+.menu-panel .menu-item:hover { background:var(--blue-soft); color:var(--ink); text-decoration:none; opacity:1; }
+.menu-panel .menu-sep { height:1px; background:var(--line); margin:.3rem .25rem; }
+
+/* quicknav */
+.quicknav { background:#fff; border-bottom:1px solid var(--line); position:sticky; top:52px; z-index:40; }
+.quicknav .bar { max-width:var(--page-max); margin:0 auto; padding:.55rem 1.2rem; display:flex; gap:1.3rem; flex-wrap:wrap; }
+.quicknav a { color:var(--blue-dark); font-weight:600; font-size:.92rem; }
+
+/* sections / cards */
+.section { background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+  box-shadow:var(--shadow); padding:1.3rem 1.4rem; margin:1.2rem 0; transition:box-shadow .15s; }
+.section:hover { box-shadow:0 2px 4px rgba(20,40,80,.05), 0 10px 30px rgba(20,40,80,.09); }
+.section > h2 { margin:.05rem 0 .9rem; color:var(--blue-dark); font-size:1.3rem; font-weight:800;
+  display:flex; align-items:center; gap:.5rem; }
+.section > h3 { color:var(--blue-dark); }
+.section-head { background:linear-gradient(90deg,var(--blue-soft),#fff); color:var(--blue-dark);
+  font-weight:700; padding:.45rem .9rem; border-left:4px solid var(--blue); border-radius:8px; margin:1.1rem 0 .6rem; }
+
+/* buttons / forms */
+.btn { display:inline-flex; align-items:center; gap:.4rem; background:linear-gradient(180deg,var(--blue),var(--blue-dark));
+  color:#fff; border:0; border-radius:10px; padding:.58rem 1.1rem; font-size:.95rem; font-weight:650;
+  cursor:pointer; transition:transform .08s, box-shadow .15s, filter .15s; box-shadow:0 2px 8px rgba(43,108,176,.28); }
+.btn:hover { filter:brightness(1.06); text-decoration:none; box-shadow:0 4px 14px rgba(43,108,176,.36); color:#fff; }
+.btn:active { transform:translateY(1px); }
+.btn:disabled { opacity:.5; cursor:not-allowed; box-shadow:none; filter:grayscale(.3); }
+.btn.secondary { background:var(--blue-soft); color:var(--blue-dark); box-shadow:none; }
+.btn.ghost { background:#fff; color:var(--blue-dark); border:1px solid var(--line); box-shadow:none; }
+.btn.ghost:hover { background:var(--blue-soft); }
+input,select,textarea { font:inherit; padding:.52rem .7rem; border:1px solid var(--line);
+  border-radius:10px; background:#fff; color:var(--ink); transition:border-color .12s, box-shadow .12s; }
+input::placeholder { color:#9aa7b8; }
+input:focus,textarea:focus,select:focus { outline:0; border-color:var(--blue);
+  box-shadow:0 0 0 3px rgba(43,108,176,.16); }
+.field { display:flex; flex-direction:column; gap:.3rem; margin:.55rem 0; }
+.field > label { font-size:.85rem; font-weight:600; color:var(--muted); }
+.row { display:flex; gap:.6rem; flex-wrap:wrap; align-items:center; }
+
+/* tables */
+table.moj { width:100%; border-collapse:separate; border-spacing:0; background:#fff;
+  border:1px solid var(--line); border-radius:12px; overflow:hidden; font-size:.93rem; }
+table.moj th,table.moj td { padding:.6rem .9rem; text-align:left; border-bottom:1px solid var(--line);
+  font-variant-numeric:tabular-nums; }
+table.moj thead th { background:#f3f7fd; color:var(--blue-dark); font-weight:700; font-size:.82rem;
+  text-transform:uppercase; letter-spacing:.03em; cursor:pointer; user-select:none; position:sticky; top:0; }
+/* COLUNA NUMÉRICA (.n no th E no td): número à direita, cabeçalho no MESMO lado e largura
+   só do conteúdo. Sem isto o th ficava à esquerda e o número no fim de uma coluna esticada
+   pelo width:100% — a olho, o valor parecia pertencer à coluna vizinha. */
+table.moj th.n, table.moj td.n { text-align:right; font-variant-numeric:tabular-nums;
+  width:1%; white-space:nowrap; }
+table.moj tbody tr:nth-child(even) td { background:#fafcff; }
+table.moj tbody tr:hover td { background:var(--blue-soft); }
+table.moj tbody tr:last-child td { border-bottom:0; }
+/* embrulho rolável p/ tabelas/gráficos largos (placar, todas-submissões, etc.):
+   rola na horizontal em vez de estourar o viewport. Definição única (global). */
+.chart-wrap { overflow-x:auto; scrollbar-width:thin; -webkit-overflow-scrolling:touch; }
+
+/* status colors (veredictos) — preenchem a célula */
+.verdict { display:block; padding:.32rem .6rem; border-radius:7px; font-weight:650; font-size:.88rem; }
+.v-ok { background:var(--ok-bg); color:var(--ok); }
+.v-err { background:var(--err-bg); color:var(--err); }
+.v-warn { background:var(--warn-bg); color:var(--warn); }
+.v-pending { background:#eef2f8; color:var(--muted); }
+.spin { display:inline-block; width:1em; height:1em; border:2px solid #cbd5e1;
+  border-top-color:var(--blue); border-radius:50%; animation:spin .8s linear infinite; vertical-align:-.15em; }
+@keyframes spin { to { transform:rotate(360deg); } }
+
+/* difficulty / tags */
+.tag { display:inline-block; background:var(--blue-soft); color:var(--blue-dark); border-radius:999px;
+  padding:.15rem .65rem; font-size:.78rem; font-weight:600; margin:.12rem; transition:.12s; }
+.tag:hover { background:#d6e6fb; text-decoration:none; transform:translateY(-1px); }
+.tags-blur .tag { filter:blur(4px); } .tags-blur:hover .tag { filter:none; }
+/* coleções (curso/organização — cor distinta das tags; NUNCA borradas) */
+.collection { display:inline-block; background:#efeaff; color:#4a37c9; border-radius:999px;
+  padding:.15rem .65rem; font-size:.78rem; font-weight:600; margin:.12rem; transition:.12s; }
+.collection:hover { background:#e3dbff; text-decoration:none; transform:translateY(-1px); }
+.diff { font-weight:700; } .diff-easy{color:var(--ok);} .diff-med{color:var(--warn);} .diff-hard{color:var(--err);}
+/* dirt (shared/difficulty.js): baixo ≤20% · médio ≤50% · alto */
+.dirt-low{color:var(--ok);} .dirt-mid{color:var(--warn);} .dirt-high{color:var(--err);font-weight:700;}
+
+/* balloons (ICPC) */
+.balloon { position:relative; display:inline-block; width:18px; height:23px; border-radius:50% 50% 50% 50%/55% 55% 45% 45%;
+  box-shadow:inset -3px -3px 6px rgba(0,0,0,.18); }
+.balloon::after { content:""; position:absolute; bottom:-5px; left:50%; transform:translateX(-50%);
+  border-left:3px solid transparent; border-right:3px solid transparent; border-bottom:6px solid currentColor; opacity:.5; }
+
+/* editor */
+.cm-mojeditor,.code-fallback { width:100%; min-height:340px; border:1px solid var(--line);
+  border-radius:12px; font-family:var(--mono); font-size:.9rem; box-shadow:var(--shadow-sm); }
+.cm-mojeditor { overflow:hidden; }
+.cm-mojeditor .cm-editor { border-radius:12px; }
+.cm-mojeditor .cm-focused { outline:0; }
+.code-fallback { padding:.8rem; background:#0d1626; color:#e2e8f0; line-height:1.5; }
+.submit-steps { font-size:.86rem; color:var(--muted); margin:.5rem 0; min-height:1.2em; }
+/* ENVIO pela web (shared/submit-ux.js): o estado mora no BOTÃO — roda enquanto a requisição está no ar,
+   "✓ Enviado" verde por 1,5 s, âmbar p/ "mesmo código — enviar de novo?" — e numa linha de status ao lado.
+   aria-disabled (não `disabled`): o botão segue focado e o verde não sai acinzentado. */
+.btn[aria-disabled="true"] { cursor:not-allowed; opacity:.55; box-shadow:none; }
+.btn.is-sending, .btn.is-sent { opacity:1; cursor:progress; }
+.btn.is-sending .spin { border-color:rgba(255,255,255,.45); border-top-color:#fff; }
+.btn.is-sent { background:var(--ok); color:#fff; box-shadow:0 2px 8px rgba(21,128,61,.3); }
+.btn.is-confirm { background:#b45309; color:#fff; box-shadow:0 2px 8px rgba(180,83,9,.3); white-space:normal; text-align:left; }
+.submit-ok { display:inline-block; background:var(--ok-bg); color:var(--ok); font-weight:650; font-size:.9rem;
+  padding:.3rem .65rem; border-radius:8px; }
+.submit-ok a { color:inherit; text-decoration:underline; }
+.submit-steps .error-box { display:inline-block; }   /* a caixa inteira, não um span quebrado em linhas */
+/* a linha OTIMISTA da tabela de envios (o que acabou de sair, antes de o servidor confirmar) */
+table.moj tbody tr.sub-new td { background:#eef6ff; }
+table.moj tbody tr.sub-new td:first-child { box-shadow:inset 3px 0 0 var(--blue); }
+@media (prefers-reduced-motion: reduce) { .btn.is-sending .spin { animation-duration:2.4s; } }
+/* caixa do editor: altura inicial fixa, redimensionável e com toggle */
+.editor-box { height:380px; min-height:120px; max-height:82vh; overflow:hidden; resize:vertical;
+  border:1px solid var(--line); border-radius:12px; box-shadow:var(--shadow-sm); background:#fff; transition:height .15s; }
+.editor-box .cm-mojeditor,.editor-box .cm-editor { height:100% !important; min-height:0; border:0; box-shadow:none; }
+.editor-box .cm-mojeditor .cm-scroller { overflow:auto; }
+.editor-box .code-fallback { height:100%; min-height:0; border:0; border-radius:12px; resize:none; }
+.editor-box.collapsed { height:0 !important; min-height:0; border-width:0; resize:none; }
+.editor-bar { display:flex; align-items:center; gap:.6rem; flex-wrap:wrap; margin-bottom:.5rem; }
+.editor-bar .btn { padding:.3rem .7rem; font-size:.85rem; }
+/* documentos da prova na aba Contest: uma linha por documento, idiomas como chips à direita
+   ("📘 Caderno de problemas   PT EN ES") — mesma anatomia do .tl-block abaixo */
+.doc-lines { display:flex; flex-direction:column; gap:.35rem; margin:.1rem 0 .2rem; }
+.doc-line { display:flex; align-items:center; gap:.4rem; flex-wrap:wrap; }
+.doc-name { font-size:.92rem; font-weight:600; color:var(--blue-dark); margin-right:.15rem; }
+.doc-line .tag { min-width:2.1rem; text-align:center; font-family:var(--mono); font-size:.74rem; }
+
+/* time limits (chips) na página do problema */
+.tl-block { display:flex; align-items:center; gap:.4rem; flex-wrap:wrap; margin-top:.7rem; }
+/* chips de IDIOMA DO ENUNCIADO (shared/statement-langs.js): treino, sanfona do contest, editor.
+   Ativo = cheio; os outros = contorno. Vazio quando o problema tem um idioma só. */
+.stmt-chips { display:inline-flex; gap:.3rem; align-items:center; flex-wrap:wrap; }
+.stmt-chip { border:1px solid var(--blue-dark); background:#fff; color:var(--blue-dark); font-weight:700;
+  font-size:.74rem; letter-spacing:.03em; padding:.08rem .55rem; border-radius:999px; cursor:pointer; line-height:1.5; }
+.stmt-chip:hover { background:var(--blue-soft); }
+.stmt-chip.active { background:var(--blue-dark); color:#fff; cursor:default; }
+.stmt-chip.add { border-style:dashed; font-weight:600; }
+.stmt-err { color:var(--err); margin-left:.4rem; }   /* troca de idioma que falhou (treinoStmtChips) */
+/* item da lista do banco (busca/sorteio, shared/contest-config/bank-panel.js) — no assistente E no painel do admin
+   (vivia só no <style> do assistente e o painel mostrava título/id/botão empilhados) */
+.bank-item { display:flex; justify-content:space-between; gap:.6rem; padding:.4rem .6rem; border-top:1px solid #eef2f8; align-items:center }
+.bank-item:first-child { border-top:0 }
+.bank-item .t { font-size:.9rem } .bank-item .i { font-family:var(--mono,monospace); font-size:.72rem; color:#94a3b8 }
+.stmt-badge { display:inline-block; margin-left:.4rem; font-size:.68rem; font-weight:700; letter-spacing:.04em;
+  color:var(--muted); border:1px solid var(--line); border-radius:4px; padding:0 .3rem; vertical-align:middle; }
+.tl-label { font-size:.82rem; font-weight:700; color:var(--blue-dark); margin-right:.15rem; }
+.tl-chip { display:inline-flex; align-items:center; gap:.45rem; background:#fafcff; border:1px solid var(--line);
+  border-radius:999px; padding:.18rem .65rem; font-size:.82rem; }
+.tl-chip b { color:var(--blue-dark); font-weight:700; }
+.tl-chip .tl-time { font-variant-numeric:tabular-nums; color:var(--muted); font-family:var(--mono); }
+/* relógio do TL = CPU (shared/tl-clock.js): o selo ao lado do "⏱ Tempo limite"; a explicação vai no title */
+.tl-clock { font-size:.74rem; font-weight:700; color:var(--blue-dark); border:1px dashed var(--blue-dark);
+  border-radius:4px; padding:.05rem .4rem; cursor:help; }
+
+/* statement (enunciado integrado) */
+.statement-content { line-height:1.7; font-size:1.04rem; }
+.statement-content h1.title { display:none !important; }
+.statement-content h1,.statement-content h2,.statement-content h3 { color:var(--blue-dark); }
+.statement-content code { font-family:var(--mono); color:var(--blue-dark); background:#eef3fb;
+  padding:.05em .35em; border-radius:5px; font-size:.92em; }
+.statement-content pre { font-family:var(--mono); background:#0d1626; color:#e2e8f0;
+  border-radius:10px; padding:.9em 1.2em; overflow-x:auto; box-shadow:var(--shadow-sm); }
+.statement-content pre code { background:none; color:inherit; padding:0; }
+.statement-content footer,.statement-content #footer { color:var(--muted); text-align:right; font-size:.95em; margin-top:2em; }
+.statement-content img { max-width:100%; border-radius:8px; }
+.statement-content h1.moj-title { color:var(--blue-dark); margin:.2rem 0 1rem; }
+.statement-content ul,.statement-content ol { padding-left:1.5em; }
+.statement-content blockquote { border-left:3px solid var(--border,#d0d7de); margin:.8em 0; padding:.1em .9em; color:var(--muted); }
+.statement-content table { border-collapse:collapse; margin:.7rem 0; }
+.statement-content th,.statement-content td { border:1px solid var(--border,#d0d7de); padding:.25rem .55rem; }
+/* exemplos (mesmo markup do render-statement.sh: .moj-exemplos / .moj-exemplo / .moj-exemplo-nota) */
+.statement-content .moj-exemplos h2 { margin-top:1.3rem; }
+.statement-content .moj-exemplo { border:1px solid var(--border,#d0d7de); border-radius:8px; padding:.2rem .85rem; margin:.7rem 0; }
+.statement-content .moj-exemplo h3,.statement-content .moj-exemplo h4 { margin:.5rem 0 .2rem; color:var(--blue-dark); }
+/* botão "Copiar" de cada bloco de exemplo (shared/statement-samples.js): o h3 vira uma linha flex
+   com o botão à direita; sempre visível (celular não tem hover) */
+.statement-content .moj-exemplo h3.sample-head { display:flex; align-items:center; justify-content:space-between; gap:.5rem; }
+.sample-copy { font:600 .72rem/1.4 inherit; font-family:inherit; padding:.1rem .6rem; border:1px solid var(--border,#d0d7de);
+  border-radius:999px; background:#fff; color:var(--blue-dark); cursor:pointer; white-space:nowrap; }
+.sample-copy:hover { background:#eef3fb; }
+.sample-copy.ok { border-color:#2e7d32; color:#2e7d32; }
+.statement-content .moj-exemplo-nota { margin:.1rem 0 .6rem; color:var(--muted); }
+
+/* utils */
+.muted { color:var(--muted); } .center { text-align:center; } .small { font-size:.85rem; }
+.hidden { display:none !important; }
+.notice { background:var(--warn-bg); color:var(--warn); padding:.6rem .9rem; border-radius:10px; border:1px solid #f2e2a8; }
+.error-box { background:var(--err-bg); color:var(--err); padding:.6rem .9rem; border-radius:10px; }
+/* hero (home) */
+.hero { background:linear-gradient(115deg,#163a6b,var(--blue) 58%,var(--accent)); color:#fff;
+  border-radius:18px; padding:2.3rem 2rem; margin:1.4rem 0; display:flex; align-items:center;
+  gap:1.8rem; flex-wrap:wrap; box-shadow:0 12px 34px rgba(28,78,134,.28); position:relative; overflow:hidden; }
+.hero::after { content:""; position:absolute; right:-70px; top:-70px; width:260px; height:260px;
+  background:radial-gradient(circle, rgba(255,255,255,.16), transparent 70%); pointer-events:none; }
+.hero img { height:88px; filter:drop-shadow(0 4px 12px rgba(0,0,0,.32)); }
+.hero .hero-text { flex:1; min-width:260px; }
+.hero h1 { margin:0; font-size:2.1rem; font-weight:850; letter-spacing:-.02em; }
+.hero h1 small { font-weight:500; opacity:.85; font-size:1.05rem; }
+.hero p { margin:.4rem 0 0; opacity:.92; font-size:1.05rem; max-width:52ch; }
+.hero .cta { margin-top:1.1rem; display:flex; gap:.6rem; flex-wrap:wrap; }
+.hero .btn.ghost { background:rgba(255,255,255,.16); color:#fff; border-color:rgba(255,255,255,.45); box-shadow:none; }
+.hero .btn.ghost:hover { background:rgba(255,255,255,.26); }
+/* topo da home: hero compacto + notícia em destaque (no lugar do hero gigante) */
+.home-top { display:grid; grid-template-columns:1.05fr 1fr; gap:1.2rem; margin:1.4rem 0; align-items:stretch; }
+.hero-slim { display:flex; align-items:center; gap:1.1rem; color:#fff; border-radius:16px; padding:1.25rem 1.5rem;
+  background:linear-gradient(115deg,#163a6b,var(--blue) 60%,var(--accent)); box-shadow:0 10px 28px rgba(28,78,134,.24); }
+.hero-slim img { height:58px; filter:drop-shadow(0 3px 9px rgba(0,0,0,.30)); }
+.hero-slim h1 { margin:0 0 .55rem; font-size:1.5rem; font-weight:850; letter-spacing:-.02em; }
+.hero-slim h1 small { font-weight:500; opacity:.85; font-size:.85rem; }
+.hero-slim .cta { display:flex; gap:.5rem; flex-wrap:wrap; }
+.hero-slim .btn.ghost { background:rgba(255,255,255,.16); color:#fff; border-color:rgba(255,255,255,.42); box-shadow:none; }
+.hero-slim .btn.ghost:hover { background:rgba(255,255,255,.27); }
+.featured-news { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:1.15rem 1.3rem;
+  box-shadow:var(--shadow); display:flex; flex-direction:column; gap:.25rem; min-width:0; justify-content:center; }
+.featured-news .fn-tag { font-size:.7rem; font-weight:800; color:var(--accent); letter-spacing:.05em; text-transform:uppercase; }
+.featured-news .fn-title { font-size:1.15rem; font-weight:800; color:var(--ink); text-decoration:none; line-height:1.25; }
+.featured-news .fn-title:hover { color:var(--blue); }
+.featured-news .fn-sum { color:var(--muted); font-size:.92rem; margin-top:.15rem; }
+@media (max-width:760px){ .home-top { grid-template-columns:1fr; } }
+/* página de notícias: lista (cards) + detalhe (markdown renderizado) */
+.news-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(290px,1fr)); gap:1rem; }
+.news-card { display:flex; flex-direction:column; gap:.3rem; background:var(--card); border:1px solid var(--line);
+  border-radius:14px; padding:1.05rem 1.2rem; box-shadow:var(--shadow-sm); color:inherit; transition:.12s; }
+.news-card:hover { text-decoration:none; box-shadow:var(--shadow); transform:translateY(-2px); }
+.news-card-title { font-size:1.1rem; font-weight:800; color:var(--ink); line-height:1.25; }
+.news-card-sum { font-size:.92rem; }
+.news-card-more { color:var(--blue); font-weight:700; margin-top:.25rem; font-size:.85rem; }
+.news-body { font-size:1.02rem; line-height:1.7; }
+.news-body h1,.news-body h2,.news-body h3,.news-body h4 { line-height:1.25; margin:1.5rem 0 .6rem; }
+.news-body h1 { font-size:1.55rem; } .news-body h2 { font-size:1.28rem; } .news-body h3 { font-size:1.1rem; }
+.news-body p { margin:.7rem 0; } .news-body ul,.news-body ol { margin:.7rem 0 .7rem 1.3rem; }
+.news-body a { color:var(--blue); }
+.news-body img { max-width:100%; height:auto; border-radius:8px; }
+.news-body pre { background:#f6f8fb; border:1px solid var(--line); border-radius:8px; padding:.8rem 1rem; overflow-x:auto; font-size:.9em; }
+.news-body code { background:#eef3fb; padding:.1em .35em; border-radius:4px; font-size:.9em; }
+.news-body pre code { background:none; padding:0; }
+.news-body blockquote { border-left:3px solid var(--blue-soft); margin:.8rem 0; padding:.2rem 1rem; color:var(--muted); }
+.news-body table { border-collapse:collapse; margin:1rem 0; } .news-body th,.news-body td { border:1px solid var(--line); padding:.4rem .6rem; }
+/* editor de markdown (admin de notícias): editor + preview lado a lado */
+.news-editor-split { display:grid; grid-template-columns:1fr 1fr; gap:1rem; align-items:start; }
+@media (max-width:820px){ .news-editor-split { grid-template-columns:1fr; } }
+.md-toolbar { display:flex; gap:.3rem; flex-wrap:wrap; margin-bottom:.35rem; }
+.md-toolbar .btn { font-weight:700; line-height:1; }
+
+/* problema: enunciado + envio lado a lado (telas largas) */
+.problem-cols { display:grid; grid-template-columns:1fr; gap:1.2rem; align-items:start; }
+@media (min-width:992px){
+  .problem-cols { grid-template-columns:minmax(0,1.55fr) minmax(0,1fr); }
+  .problem-cols .submit-col { position:sticky; top:72px; }
+}
+
+/* cartões da home (treino: top10 + recentes) */
+.two-col { display:grid; grid-template-columns:1fr; gap:1.2rem; }
+@media (min-width:760px){ .two-col { grid-template-columns:1fr 1fr; } }
+.subcard { background:#fafcff; border:1px solid var(--line); border-radius:12px; padding:.9rem 1.1rem; }
+.subcard > h3 { margin:.1rem 0 .7rem; font-size:.98rem; color:var(--blue-dark); display:flex; align-items:center; gap:.4rem; }
+.rank-list { display:flex; flex-direction:column; gap:.12rem; }
+.rank-row { display:flex; align-items:center; gap:.7rem; padding:.4rem .5rem; border-radius:10px; color:inherit; }
+.rank-row:hover { background:var(--blue-soft); text-decoration:none; }
+.rank-num { flex:0 0 1.7rem; height:1.7rem; display:grid; place-items:center; border-radius:50%;
+  background:var(--blue-soft); color:var(--blue-dark); font-weight:800; font-size:.78rem; }
+.rank-row.r1 .rank-num { background:#fde68a; color:#92560a; }
+.rank-row.r2 .rank-num { background:#e5e9f0; color:#475569; }
+.rank-row.r3 .rank-num { background:#fcd9b6; color:#9a4a16; }
+.rank-name { flex:1; min-width:0; display:flex; flex-direction:column; }
+.rank-name .rn-name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:600; }
+.ed-tag { font-size:.68rem; color:var(--muted); line-height:1.15; }
+.rank-chip { background:var(--ok-bg); color:var(--ok); font-weight:700; font-size:.76rem; padding:.1rem .55rem; border-radius:999px; white-space:nowrap; }
+/* avatar mini + chip de usuário (topbar / listas do treino) */
+.avatar-mini { display:inline-block; border-radius:50%; overflow:hidden; flex:0 0 auto; vertical-align:middle;
+  background:#cbd5e1; line-height:0; box-shadow:0 1px 3px rgba(20,40,80,.25); }
+.avatar-mini img { width:100%; height:100%; object-fit:cover; display:block; border-radius:50%; }
+.avatar-mini.ini { display:inline-grid; place-items:center; color:#fff; font-weight:800; line-height:1; }
+.user-chip { display:inline-flex; align-items:center; gap:.45rem; font-weight:600; }
+.topbar .user-chip { color:#fff; }
+.user-chip:hover { text-decoration:none; opacity:.92; }
+.recent-row { display:flex; flex-direction:column; gap:.05rem; padding:.4rem .5rem; border-radius:10px; color:inherit; }
+.recent-row:hover { background:var(--blue-soft); text-decoration:none; }
+.recent-row .ttl { font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.recent-row .who { font-size:.78rem; color:var(--muted); }
+/* grade de cards do treino (home): top10 / semana passada / recentes */
+.tcards { display:grid; grid-template-columns:repeat(auto-fit, minmax(260px,1fr)); gap:1rem; align-items:start; }
+.tcol { display:flex; flex-direction:column; gap:1rem; }       /* empilha 2 cards numa coluna */
+.subcard-sm { padding:.75rem .95rem; }
+.subcard-sm > h3 { margin-bottom:.45rem; }
+.card-foot-link { display:inline-block; margin-top:.55rem; font-size:.82rem; font-weight:700; }
+/* "mais resolvidos na semana passada": ranking de problemas */
+.week-row { display:flex; align-items:center; gap:.6rem; padding:.42rem .5rem; border-radius:10px; color:inherit; }
+.week-row:hover { background:var(--blue-soft); text-decoration:none; }
+.week-row.editor-top { background:var(--blue-soft); }
+.week-row.editor-top .wk-ttl { font-weight:800; }
+.wk-rank { flex:0 0 1.5rem; height:1.5rem; display:grid; place-items:center; border-radius:7px;
+  background:#fff3d6; color:#92560a; font-weight:800; font-size:.74rem; }
+.wk-ttl { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:600; }
+/* feed "resolvidos recentemente": problema + quem resolveu + quando */
+.feed { display:flex; flex-direction:column; gap:.1rem; }
+.feed-item { display:flex; align-items:flex-start; gap:.55rem; padding:.45rem .5rem; border-radius:10px; color:inherit; }
+.feed-item:hover { background:var(--blue-soft); text-decoration:none; }
+.feed-ic { flex:0 0 auto; font-size:.92rem; line-height:1.45; }
+.feed-body { min-width:0; flex:1; display:flex; flex-direction:column; gap:.12rem; }
+.feed-ttl { font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.feed-sub { display:flex; align-items:center; gap:.35rem; font-size:.78rem; color:var(--muted); }
+.feed-who { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.feed-time { margin-left:auto; padding-left:.4rem; white-space:nowrap; opacity:.85; }
+
+/* lista de contests (home): cartões com status */
+.contest-group { margin:.4rem 0 1.2rem; }
+.contest-group .gh { display:flex; align-items:center; gap:.5rem; font-weight:800; color:var(--blue-dark);
+  font-size:1.02rem; margin:.8rem 0 .55rem; padding-bottom:.32rem; border-bottom:2px solid var(--line); }
+.contest-group .gh .count { background:var(--blue-soft); color:var(--blue-dark); border-radius:999px;
+  font-size:.74rem; padding:.05rem .55rem; font-weight:800; }
+.contest-card { display:flex; align-items:center; gap:.9rem; flex-wrap:wrap; background:#fff;
+  border:1px solid var(--line); border-left:4px solid #cbd5e1; border-radius:12px;
+  padding:.65rem .9rem; margin:.45rem 0; transition:box-shadow .12s, transform .12s; }
+.contest-card:hover { box-shadow:var(--shadow-sm); transform:translateX(2px); }
+.contest-card.open { border-left-color:var(--ok); }
+.contest-card.upcoming { border-left-color:var(--accent); }
+.contest-card .cc-main { flex:1 1 240px; min-width:0; }
+.contest-card .cc-title { font-weight:700; font-size:1.03rem; }
+.contest-card .cc-meta { display:flex; gap:.9rem; flex-wrap:wrap; font-size:.8rem; color:var(--muted); margin-top:.15rem; }
+.contest-card .cc-when { font-weight:700; color:var(--blue-dark); }
+.contest-card .cc-actions { display:flex; gap:.4rem; flex-wrap:wrap; }
+.cc-badge { font-size:.72rem; font-weight:800; padding:.2rem .55rem; border-radius:999px; white-space:nowrap; flex:0 0 auto; }
+.cc-badge.open { background:var(--ok-bg); color:var(--ok); }
+.cc-badge.upcoming { background:#ece9ff; color:var(--accent); }
+.cc-badge.closed { background:#eef2f8; color:var(--muted); }
+
+@media (max-width:820px){
+  /* topbar COMPACTO: nunca empilhar em coluna (o layout antigo punha brand + 2 linhas de
+     nav + form de login em ~40% da tela do celular). Máximo 2 linhas baixas: marca+usuário
+     na primeira; navegação vira TIRA de 1 linha com rolagem própria na segunda. */
+  .topbar .bar{ padding:.45rem .7rem; gap:.3rem .7rem; flex-wrap:wrap; }
+  .topbar .slogan, .topbar .badge-beta{ display:none; }
+  .topbar .brand{ font-size:1.05rem; } .topbar .brand img{ height:26px; }
+  .navlinks{ order:3; flex-basis:100%; flex-wrap:nowrap; overflow-x:auto;
+             gap:.85rem; font-size:.9rem; padding-bottom:.15rem;
+             scrollbar-width:none; -webkit-overflow-scrolling:touch; }
+  .navlinks::-webkit-scrollbar{ display:none; }
+  .navlinks a{ white-space:nowrap; }
+  /* login (deslogado) numa linha compacta; logado = só avatar (o nome some, .un) */
+  .topbar .bar > #authArea{ order:4; flex-basis:100%; display:flex; flex-wrap:wrap; gap:.35rem; margin-left:0 !important; }
+  .topbar #authArea input{ flex:1 1 70px; min-width:70px; width:auto; padding:.35rem .5rem; font-size:.9rem; }
+  .topbar #authArea .btn{ padding:.35rem .7rem; }
+  .topbar .auth-links{ flex-direction:column; align-items:flex-start; justify-content:center; gap:0; line-height:1.25; }
+  .user-menu-btn .un{ display:none; }
+  .quicknav{ top:0; position:static; }
+  .quicknav .bar{ flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; gap:1rem; padding:.5rem .7rem; }
+  .quicknav .bar a{ white-space:nowrap; }
+  .container{ padding:1rem .8rem 2rem; }
+  .hero{ padding:1.4rem 1rem; }
+  .hero h1{ font-size:1.5rem; }
+  /* PAINÉIS (admin/chief/judge — "dados no celular"): abas em tira rolável de 1 linha,
+     tabelas mais densas, cards de dashboard em grade sem buracos, tabela rola até a borda.
+     `body .x` porque os estilos-base da tabbar são <style> LOCAIS carregados DEPOIS deste
+     arquivo — sem o boost de especificidade, o flex-wrap local venceria o mobile daqui. */
+  body .tabbar{ flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
+  body .tabbar::-webkit-scrollbar{ display:none; }
+  body .tabbar button, body .tabbar a{ white-space:nowrap; padding:.35rem .6rem; font-size:.85rem; }
+  body table.moj th, body table.moj td{ padding:.42rem .5rem; font-size:.85rem; }
+  body .dash-cards{ display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); }
+  body .dash-card{ min-width:0; }
+  body .chart-wrap{ margin:0 -.8rem; padding:0 .8rem; }
+}
+
+/* gráficos (lib/charts.js): legenda da pizza + barras horizontais. Centralizado
+   aqui para que qualquer página que use charts.js renderize legível (antes só a
+   página de stat do treino definia .legend, e as demais saíam como texto corrido). */
+.legend{ display:flex; flex-wrap:wrap; gap:.35rem .9rem; justify-content:center; margin-top:.5rem; font-size:.85rem; color:var(--ink); }
+.legend .sw{ display:inline-block; width:.8em; height:.8em; border-radius:3px; margin-right:.3em; vertical-align:-.05em; }
+.hbars{ display:flex; flex-direction:column; gap:.32rem; margin:.4rem 0; }
+.hbar-row{ display:grid; grid-template-columns:minmax(64px,32%) 1fr auto; align-items:center; gap:.55rem; font-size:.86rem; }
+.hbar-label{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:var(--ink); }
+.hbar-track{ background:var(--blue-soft); border-radius:6px; height:.9rem; overflow:hidden; }
+.hbar-fill{ height:100%; border-radius:6px; min-width:2px; }
+.hbar-val{ font-variant-numeric:tabular-nums; color:var(--muted); white-space:nowrap; font-size:.82rem; }
+
+/* placar: linha de time CONVIDADO (extra-oficial) — aparece intercalada mas sem posição
+   oficial (a numeração pula). Fundo levemente distinto + número "–" na coluna de posição. */
+/* ===== PLACAR — definição ÚNICA (a página do contest, a cerimônia de revelação e o relatório
+   offline usam esta; o report-gen inlina este arquivo). REGRA: o placar NUNCA rola para o lado.
+   Como se garante isso: `table-layout:fixed` + <colgroup> com porcentagens que fecham em 100%
+   (ver web/contest/score/score-cols.js e o mesmo cálculo no awk do report-gen.sh) — a coluna
+   vale o que o <col> diz e o conteúdo QUEBRA dentro dela. Antes era layout auto + nowrap em
+   toda célula: o nome comprido do time esticava a tabela e sobrava rolagem (em 1024px só 3 de
+   14 problemas apareciam). O número da célula fica em fonte menor (`.pv`) para a REFERÊNCIA da
+   coluna (letra + balão) continuar legível. */
+table.score { width:100%; table-layout:fixed; border-collapse:separate; border-spacing:0;
+  background:#fff; border-radius:10px; overflow:hidden; font-size:.92rem;
+  /* cenário (o JS carimba): --nprob, --w-flag, --w-pen, --w-total; o resto é conta daqui.
+     A divisão fecha SEMPRE em 100%: colunas fixas + os problemas ficam com a FRAÇÃO
+     `--w-prob-share` do que sobra e o time com o resto. Cada faixa de tela só mexe nas
+     constantes. ⚠ Sem `min()`/`max()`: o Firefox IGNORA função de comparação na largura de
+     <col> (testado — a tabela caía para colunas uniformes), então a proporção substitui o
+     "piso" do nome do time. */
+  --nprob:1; --w-place:4%; --w-flag-on:3.5%; --w-total-on:5.5%; --w-pen-on:6.5%;
+  --w-flag:var(--w-flag-on); --w-total:var(--w-total-on); --w-pen:var(--w-pen-on);
+  --w-prob-share:.62; --w-team-div:1;
+  --w-fixed:calc(var(--w-place) + var(--w-flag) + var(--w-total) + var(--w-pen));
+  --w-avail:calc(100% - var(--w-fixed));
+  --w-team:calc(var(--w-avail) * (1 - var(--w-prob-share)));
+  --w-prob:calc(var(--w-avail) * var(--w-prob-share) / var(--nprob)); }
+table.score col.c-place { width:var(--w-place); }
+table.score col.c-flag  { width:var(--w-flag); }
+table.score col.c-team  { width:calc(var(--w-team) / var(--w-team-div)); }
+table.score col.c-prob  { width:var(--w-prob); }
+table.score col.c-total { width:var(--w-total); }
+table.score col.c-pen   { width:var(--w-pen); }
+table.score th, table.score td { padding:.4rem .35rem; text-align:center;
+  border-bottom:1px solid var(--line); font-variant-numeric:tabular-nums;
+  white-space:normal; overflow-wrap:anywhere; }
+table.score th { background:var(--blue-soft); color:var(--blue-dark); font-weight:700;
+  cursor:pointer; user-select:none; position:sticky; top:0; z-index:1; line-height:1.15; }
+table.score th.prob { font-size:.95em; }
+table.score td.team { text-align:left; line-height:1.25; }
+table.score td.team .u { color:var(--muted); font-size:.8em; }
+table.score tr:hover td { background:#f0f7ff; }
+table.score .cl-place, table.score td.place { font-weight:800; color:var(--blue-dark); }
+/* o número é uma unidade: não quebra no meio (só a coluna encolhe a fonte) */
+table.score td.cell .pv { font-size:.78em; font-variant-numeric:tabular-nums;
+  overflow-wrap:normal; word-break:keep-all; }
+/* ★ (primeiro a resolver) FORA DO FLUXO (issue #24, 2026-09-15): era um span inline antes do
+   ponto do balão e do número — em coluna fixa de ~3,6% os três não cabiam e o número vazava
+   para a coluna vizinha. Absoluta no canto, não ocupa largura; o número segue inteiro. */
+table.score td.cell { position:relative; }
+table.score td.cell .fts { position:absolute; top:.05em; left:.15em; font-size:.62em; line-height:1; pointer-events:none; }
+/* .bdot — o ponto da cor do balão na célula resolvida (modo 'icon' do placar, o padrão).
+   A BORDA é a informação, não acabamento: sobre o verde de acerto um ponto branco dá 1,1:1.
+   Ela vem do balloonEdge (score-colors.js) e chega por --bdot-edge. Ver docs/SCOREBOARD.md. */
+table.score td.cell .bdot { display:inline-block; width:.62em; height:.62em; border-radius:50%;
+  border:1px solid var(--bdot-edge,#8a8a8a); background:var(--bdot,#ccc);
+  vertical-align:-.02em; margin-right:.2em; }
+/* a bandeira vem com ALTURA inline (flags.js) e largura livre: numa coluna estreita ela
+   TRANSBORDA e encosta na 1ª letra do nome do time (a célula não corta). O teto é da coluna. */
+table.score .flag-mini { max-width:100%; }
+.prob-wait-cell, table.score td.c-try { background:#fdf1d0; color:var(--warn); font-weight:700; }
+.balloon-svg { width:20px; height:23px; vertical-align:middle; }
+/* embrulho do placar: ao contrário do .chart-wrap, NÃO rola — o layout já garante o encaixe */
+.board-wrap { overflow-x:visible; }
+/* BARRA DE FILTROS do placar (coorte, bandeira, universidade, sede, busca). Definição ÚNICA:
+   vale para a página do contest e para o relatório offline, que inlina este arquivo — os dois
+   filtram o mesmo placar, então filtram com a mesma cara. */
+.fbar { display:flex; flex-wrap:wrap; gap:.5rem .8rem; align-items:center; background:var(--card);
+  border:1px solid var(--line); border-radius:var(--radius); padding:.6rem .9rem; margin:.7rem 0;
+  box-shadow:var(--shadow-sm); }
+.fbar label { font-size:.85rem; color:var(--muted); display:flex; align-items:center; gap:.35rem; }
+.fbar select { padding:.35rem .5rem; border:1px solid #c8cfd9; border-radius:8px; background:#fff;
+  font:inherit; font-size:.85rem; max-width:15rem; }
+.fbar input.filter { margin:0; width:16rem; padding:.35rem .5rem; border:1px solid #c8cfd9;
+  border-radius:8px; font:inherit; font-size:.85rem; max-width:100%; }
+.fbar .fcount { font-size:.85rem; color:var(--muted); margin-left:auto; }
+.fbar button { padding:.35rem .7rem; border:1px solid #c8cfd9; border-radius:8px; background:#fff;
+  font:inherit; font-size:.85rem; cursor:pointer; color:var(--blue-dark); }
+.fbar button:hover { background:var(--blue-soft); }
+/* posição no placar GERAL, dentro da coluna # do placar de coorte (o número grande é a posição
+   na coorte). No celular o rótulo do cabeçalho sai — o dado continua, com title. */
+.plg { display:block; font-size:.7em; font-weight:600; color:var(--muted); line-height:1.1; }
+/* CLASSIFICADO p/ a próxima fase — 3 camadas (pedido de 31/08: claro E elegante):
+   linha tintada + barra de acento, pill 🎓 com rótulo, e sub-linha estilo PDA sob o nome.
+   Rascunho (só admin) = âmbar tracejado. Classes próprias (não reusar .pill — cascata). */
+table.score tr.qual-row td { background:#f0faf2; }
+table.score tr.qual-row td:first-child { border-left:3px solid #2f9e50; }
+table.score tr.qual-row.draft td { background:#fdf7e3; }
+table.score tr.qual-row.draft td:first-child { border-left:3px dashed #c9a227; }
+.qual-chip { display:inline-block; font-size:.72em; font-weight:700; letter-spacing:.02em;
+  padding:.12em .5em; border-radius:.8em; vertical-align:middle; cursor:help; white-space:nowrap;
+  color:#fff; background:#2f9e50; border:1px solid #27853f; }
+.qual-chip.draft { color:#6b5a10; background:#f5e8b8; border:1px dashed #c9a227; }
+.qual-sub { display:block; font-size:.72em; font-weight:600; color:#237a3e; line-height:1.25;
+  margin-top:.1em; }
+tr.qual-row.draft .qual-sub { color:#8a7420; }
+@media (max-width:640px) {
+  table.score .qual-chip { padding:.05em .3em; }
+  table.score .qual-sub { display:none; }   /* no celular: pill + tooltip bastam */
+}
+@media (max-width:640px) { table.score th .plg { display:none; } }
+/* telas médias: aperta espaçamento e fonte antes de mexer no conteúdo */
+@media (max-width:1100px) {
+  table.score { font-size:.86rem; }
+  table.score th, table.score td { padding:.3rem .15rem; }
+  table.score td.cell .pv { font-size:.74em; }
+  .balloon-svg { width:16px; height:18px; }
+}
+@media (max-width:820px) {
+  table.score { font-size:.8rem; --w-prob-share:.68; }
+  table.score th, table.score td { padding:.25rem .1rem; }
+  table.score td.cell .pv { font-size:.7em; }
+  .balloon-svg { width:13px; height:15px; }
+}
+/* CELULAR: número não cabe em 14+ colunas — a célula vira MARCA (o fundo do balão continua
+   sendo a informação; ✓/✗ garante leitura sem depender de cor). Os números seguem no title. */
+@media (max-width:640px) {
+  table.score { font-size:.78rem;
+    /* o número virou ✓: a coluna de problema precisa de quase nada e o nome do time e os
+       totais ficam com o espaço (senão "Total" quebrava em "T/ot/al"). */
+    --w-place:6%; --w-flag-on:5.5%; --w-total-on:8%; --w-pen-on:10%; --w-prob-share:.515; }
+  table.score th, table.score td { padding:.3rem .06rem; }
+  /* rótulo curto não quebra: "Total" virava "Tota/l" em 360px. O que passa da coluna é
+     fração de pixel e o fundo do cabeçalho é contínuo — ninguém percebe. */
+  table.score th { font-size:.74em; letter-spacing:-.02em;
+    overflow-wrap:normal; word-break:keep-all; hyphens:none; }
+  table.score td.team { font-size:.95em; }
+  table.score td.team img, table.score td.cell .fts { display:none; }
+  /* o anel do "primeiro a resolver" é inline (box-shadow): em coluna de ~9px ele virava um
+     retângulo alto sem sentido. Some no celular — a informação fica no title. */
+  table.score td.cell { box-shadow:none !important; }
+  /* quem manda é a LARGURA da coluna: a altura sai da proporção (height inline vira auto),
+     senão a bandeira invade o nome do time. */
+  table.score .flag-mini { height:auto !important; }
+  /* só o número do PROBLEMA vira marca. A penalidade é a 1ª desempatadora depois do total —
+     esconder o `.pv` dela (total e penalidade também são `td.cell`) deixava a coluna "Pen."
+     com cabeçalho e nenhuma célula, ocupando largura sem informar nada. */
+  /* ⚠ SÓ no ICPC: aqui a célula é `tentativas/minuto`, que vira ✓. No OBI (e no genérico) a
+     célula é a NOTA — esconder o número e mostrar ✓ dizia "acertou" p/ QUALQUER pontuação > 0,
+     inclusive 10 de 100. A classe de modo vem dos renderizadores (score-{icpc,obi,generic}.js). */
+  table.score.m-icpc td.cell:not(.tot):not(.pen) .pv { display:none; }
+  table.score.m-icpc td.cell:not(.tot):not(.pen).ok::before { content:"✓"; font-weight:800; }
+  /* o ponto da cor e o ✓ não cabem juntos: a ~2,6% da largura da tabela a coluna tem ~9px num
+     aparelho de 360px. Aqui quem diz "resolvido" é o ✓ — um SÍMBOLO, que é justamente o canal
+     que não depende de enxergar cor — e a cor de cada problema segue no balão do cabeçalho. */
+  table.score td.cell .bdot { display:none; }
+  table.score.m-icpc td.cell:not(.tot):not(.pen).c-try::before { content:"✗"; }
+  /* congelado com resultado escondido (`tries/-?`): "?" e não ✗ — pode ser o AC pós-freeze */
+  table.score.m-icpc td.cell:not(.tot):not(.pen).c-try.c-frz::before { content:"?"; }
+  table.score td.cell.pen .pv { font-size:.72em; }
+  table.score td.team .u, table.score td.team .pill { display:none; }
+}
+/* celular ESTREITO (360px ainda é comum): a letra da coluna precisa de mais folga que o nome
+   do time — o nome quebra em mais linhas, que é o combinado (quebrar, nunca rolar). */
+@media (max-width:420px) {
+  table.score { --w-prob-share:.56; }
+  table.score th { font-size:.7em; }
+}
+table.score tr.guest-row { background: rgba(120,120,120,.07) }
+table.score tr.guest-row .cl-place { color: var(--muted, #777); font-style: italic }
+/* PARTICIPAÇÃO VIRTUAL (treino/virtual): linha virtual é um convidado com marca própria; `you` = quem olha */
+table.score tr.virtual-row { background: rgba(52,120,246,.07) }
+table.score tr.you-row { background: rgba(52,120,246,.18); outline: 2px solid rgba(52,120,246,.55); outline-offset: -2px }
+/* porta de serviço da organização na tela de login (antes da abertura): canto inferior direito,
+   apagada. NÃO pode chamar atenção — o competidor que clica à toa só se frustra. */
+#orgLoginLink { position:fixed; right:.5rem; bottom:.35rem; z-index:2; font-size:.68rem;
+  letter-spacing:.02em; color:inherit; opacity:.22; text-decoration:none; padding:.2rem .35rem }
+#orgLoginLink:hover, #orgLoginLink:focus-visible { opacity:.7; text-decoration:underline }
+.pinbtn { border: 0; background: transparent; cursor: pointer; padding: 0 .2rem; font-size: .95em; opacity: .35; filter: grayscale(1) }
+.pinbtn:hover, .pinbtn:focus-visible { opacity: .8 }
+.pinbtn[aria-pressed="true"] { opacity: 1; filter: none }
+table.score tr.pinned-row { background: rgba(245,166,35,.13) }
+.pill.virtual { background: rgba(52,120,246,.15); color: #1f4fa8; border-color: rgba(52,120,246,.45) }
+@media (prefers-color-scheme: dark) { .pill.virtual { color: #9cc0ff } table.score tr.virtual-row { background: rgba(90,150,255,.10) } }
+/* numeração PRÓPRIA dos convidados (GUEST_NUMBERING, flag g do TXT — issue #25) */
+.gplace { font-style: italic; color: var(--muted, #777); font-weight: 600; }
+/* rodapé do site e das páginas de contest (shared/site-footer.js — issue #20) */
+.sitefoot { margin-top: 2rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .85rem; background: transparent; }
+.sitefoot-in { display: flex; flex-wrap: wrap; gap: .4rem .7rem; align-items: center; padding: .8rem 0; }
+.sitefoot-in a { color: var(--muted); text-decoration: underline; }
+.sitefoot-credits { margin-left: auto; }
+@media (max-width: 640px) { .sitefoot-credits { margin-left: 0; } }
+/* o CROMO do site nunca vai ao PAPEL (relato do Daniel Saad, 24/09/2026): o rodapé entra DEPOIS do
+   <main> e, nas etiquetas de credenciais, saía no topo da 1ª folha empurrando a grade Pimaco; o alerta
+   do juiz-chefe é fixo e sairia no topo de TODA folha. Teste: server/test/smoke-print-chrome.sh */
+@media print { .sitefoot, #mojChiefAlert, #mojStaffAlert { display: none !important; } }
+@media (prefers-color-scheme: dark) { table.score tr.guest-row { background: rgba(255,255,255,.05) } }
+
+/* ---- primitivas de painel (admin de contest e afins) ----
+   Estavam definidas só no <style> de algumas páginas (ou em nenhuma): `.pill` e `.btn.danger`
+   eram usadas no JS de contest sem existir na cascata — pílula virava texto solto e o botão
+   destrutivo ficava igual aos outros. Página com <style> local continua vencendo (carga depois). */
+.pill { display:inline-block; font-size:.78rem; line-height:1.4; padding:.05rem .5rem; border-radius:999px;
+  border:1px solid var(--line); background:#fff; color:var(--muted); white-space:nowrap; }
+.pill.ok { border-color:var(--ok); color:var(--ok); background:var(--ok-bg); }
+.pill.bad { border-color:var(--err); color:#fff; background:var(--err); }
+.btn.danger { background:linear-gradient(180deg,#e0436c,var(--err)); box-shadow:0 2px 8px rgba(190,18,65,.28); }
+.btn.danger:hover { box-shadow:0 4px 14px rgba(190,18,65,.36); }
+.btn.ghost.danger { background:#fff; color:var(--err); border-color:var(--err); box-shadow:none; }
+.btn.ghost.danger:hover { background:var(--err-bg); color:var(--err); }
+.alert { background:#fff7e0; border:1px solid #f3df9e; color:#7a5c00; padding:.5rem .7rem;
+  border-radius:8px; margin:.4rem 0; font-size:.9rem; }
+/* grupo dobrável de campos (configurações avançadas, listas de regra) */
+details.fgroup { border:1px solid var(--line); border-radius:10px; padding:.3rem .7rem; margin:.4rem 0;
+  background:#fff; }
+details.fgroup > summary { cursor:pointer; font-weight:700; padding:.3rem 0; list-style:none;
+  color:var(--blue-dark); }
+details.fgroup > summary::-webkit-details-marker { display:none }
+details.fgroup > summary::before { content:'▸ '; color:var(--blue); }
+details.fgroup[open] > summary::before { content:'▾ '; }
+
+/* ---- navegação em 2 níveis: barra de GRUPOS + sub-navegação de painéis ----
+   (painel de admin do contest; a `.tabbar` de aba única continua existindo para as outras
+   páginas). No telefone as duas viram TIRA ROLÁVEL — empilhar 6 painéis come a tela toda. */
+.groupbar { display:flex; gap:.4rem; flex-wrap:wrap; align-items:center; margin:.2rem 0 .1rem;
+  padding:.35rem .4rem; border:1px solid var(--line); border-radius:12px; background:#fff; }
+.groupbar button { font-size:1rem; font-weight:700; padding:.45rem .9rem; border-radius:9px;
+  border:1px solid transparent; background:transparent; color:var(--ink); cursor:pointer; }
+.groupbar button:hover { background:var(--blue-soft); }
+.groupbar button.active { background:var(--blue); color:#fff; }
+/* cartões de número (Situação, Central › Ao vivo, Anomalias, chefe) — FONTE ÚNICA: o admin e o
+   chefe tinham cópias divergentes em <style> local */
+.dash-cards { display:flex; gap:.6rem; flex-wrap:wrap; margin:.4rem 0 .8rem }
+.dash-card { background:#fff; border:1px solid #d7dee8; border-radius:10px; padding:.5rem .9rem; min-width:110px; text-align:center }
+.dash-card.warn { border-color:#f3c08e; background:#fff7ec }
+.dash-val { font-size:1.5rem; font-weight:800; color:var(--blue); }
+.dash-card.warn .dash-val { color:#b3261e }
+.dash-lbl { font-size:.78rem; color:#64748b }
+/* separador entre os grupos comuns e os de EVENTO (Evento, Máquinas — só com módulo ligado) */
+.groupbar .groupbar-sep { width:1px; height:1.6rem; background:var(--line); margin:0 .3rem; }
+.gen-card.off { opacity:.72; }
+.subnav { display:flex; gap:.3rem; flex-wrap:wrap; margin:.5rem 0 .8rem;
+  border-bottom:1px solid var(--line); padding-bottom:.4rem; }
+.subnav button { font-size:.9rem; padding:.3rem .7rem; border-radius:8px; border:1px solid var(--line);
+  background:#fff; color:var(--ink); cursor:pointer; }
+.subnav button:hover { background:var(--blue-soft); }
+.subnav button.active { border-color:var(--blue); color:var(--blue-dark); font-weight:700; }
+@media (max-width:820px){
+  .groupbar, .subnav { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; }
+  .groupbar::-webkit-scrollbar, .subnav::-webkit-scrollbar { display:none; }
+  .groupbar button, .subnav button { white-space:nowrap; }
+  .groupbar button { font-size:.9rem; padding:.35rem .6rem; }
+}
+
+/* cabeçalho de tabela ordenável (clique alterna ▲/▼). Vivia só inline na Gestão de
+   Problemas; agora vale para toda tabela com class="sortable". */
+th.sortable { cursor:pointer; user-select:none; }
+th.sortable:hover { color:var(--accent,#5b8cff); }
+    .contest-topbar-title { font-weight:800; font-size:1.25rem; }
+    .quicknav a.active { text-decoration:underline; }
+    /* o CSS do placar (largura fixa por colgroup, quebra de linha, marca no celular) mora em
+       /shared/ui.css — é o MESMO da cerimônia e do relatório offline. Aqui fica só o que é
+       desta página. */
+    /* animação de mudança de posição */
+    tr.placing-up td { animation:flash-up 1.1s ease; }
+    tr.placing-down td { animation:flash-down 1.1s ease; }
+    @keyframes flash-up { 0%{background:#d7f5dd;} 100%{background:transparent;} }
+    @keyframes flash-down { 0%{background:#fde0e4;} 100%{background:transparent;} }
+    /* a barra de filtros (.fbar) é a MESMA do relatório offline: mora no /shared/ui.css */
+    .contest-topbar-title { font-weight:800; font-size:1.25rem; }
+    .quicknav a.active { text-decoration:underline; }
+    .stat-cards { display:flex; gap:1rem; flex-wrap:wrap; margin-bottom:1rem }
+    .stat-card { flex:1; min-width:150px; background:#fff; border:1px solid #e3e9f2; border-radius:12px; padding:1rem 1.1rem; box-shadow:0 2px 10px rgba(20,40,80,.05) }
+    .big-num { font-size:2rem; font-weight:800; line-height:1; font-variant-numeric:tabular-nums }
+    .big-sub { color:#64748b; font-size:.88rem; margin-top:.2rem }
+    .two-col { display:flex; gap:1.2rem; flex-wrap:wrap }
+    .two-col > div { flex:1 1 320px; min-width:0 }   /* min-width:0 deixa o flex encolher */
+    .chart-title { text-align:center; font-weight:600; margin-bottom:.3rem }
+    /* SVGs responsivos: caem dentro da coluna sem estourar a borda */
+    svg.chart { max-width:100%; height:auto; display:block; margin:0 auto }
+    .vp-table td.hot { font-weight:700 }
+    table.moj { width:100%; border-collapse:collapse; font-size:.9rem }
+    table.moj th, table.moj td { padding:.35rem .45rem; border-top:1px solid #eef2f8; text-align:left }
+    table.moj thead th { border-top:0; color:#64748b; font-size:.82rem }
+    table.moj td.n { text-align:right; font-variant-numeric:tabular-nums }
+/* exclusivos do relatório offline */
+body{background:var(--blue-bg)}
+/* o relatório é DOCUMENTO, não app: nem o cabeçalho nem a barra de abas grudam no topo
+   (duas faixas sticky em top:0 se atropelavam no headless e no PDF de impressão). */
+.topbar{position:static}
+.topbar .bar{padding:.8rem 1.2rem;gap:.5rem}
+.topbar .rep-sub{opacity:.85;font-size:.85rem}
+.wrap{max-width:var(--page-max);margin:0 auto;padding:1.1rem 1.2rem 2.5rem}
+.repnav{background:#fff;border-bottom:1px solid var(--line);position:static}
+.repnav .wrap{display:flex;flex-wrap:wrap;gap:.15rem;padding:0 1.2rem}
+.repnav a{color:var(--muted);text-decoration:none;padding:.6rem .85rem;font-size:.92rem;font-weight:600;border-bottom:3px solid transparent}
+.repnav a:hover{color:var(--blue-dark);background:var(--blue-soft)}
+.repnav a.on{color:var(--blue-dark);border-bottom-color:var(--accent)}
+h2{font-size:1.25rem;color:var(--blue-dark);margin:1.4rem 0 .6rem}
+table{width:100%}
+/* tabela de POUCAS colunas não estica: com width:100% a coluna de rótulo engolia o vão e os
+   números ficavam a meia tela do próprio cabeçalho. `narrow` deixa as colunas do tamanho do
+   conteúdo (com um piso p/ não virar tabelinha perdida no meio do card). */
+table.moj.narrow{width:auto;min-width:min(100%,34rem)}
+/* o width:1% das colunas numéricas (que no modo esticado empurra o número p/ a direita)
+   FORÇA a tabela de largura automática a crescer — porcentagem de célula resolve contra a
+   largura da tabela. Em `narrow` a coluna volta a ser do tamanho do conteúdo. */
+table.moj.narrow th.n, table.moj.narrow td.n{width:auto}
+.tblwrap{overflow-x:auto}
+/* o placar (largura por colgroup, quebra de linha, marca no celular) vem do ui.css inlinado:
+   aqui NÃO pode voltar `white-space:nowrap` nem `min-width` — era o que forçava a rolagem. */
+td.place{text-align:right}
+.doclist{list-style:none;padding:0;margin:.3rem 0 .8rem}
+.doclist li{margin:.25rem 0}
+.btn-doc{display:inline-block;padding:.15em .6em;margin:0 .15em;border:1px solid var(--line,#c9d2e0);
+  border-radius:.5em;text-decoration:none;font-size:.85em;font-weight:600}
+tr.guest-row td{background:#fbfbfd;color:var(--muted)} i.gplace{font-style:italic;font-weight:600}
+.v-ac{color:var(--ok);font-weight:700}
+.v-rej{color:var(--err)}
+.v-pend{color:var(--muted);font-style:italic}
+.badge{display:inline-block;border-radius:999px;padding:1px 9px;font-size:.75rem;background:var(--blue-soft);color:var(--blue-dark)}
+.badge.pub{background:var(--ok-bg);color:var(--ok)}.badge.priv{background:var(--err-bg);color:var(--err)}
+.badge.org,.badge.st-printed{background:var(--warn-bg);color:var(--warn)}
+.badge.st-pending{background:var(--err-bg);color:var(--err)}
+.badge.st-delivered{background:var(--ok-bg);color:var(--ok)}
+.cards{display:flex;flex-wrap:wrap;gap:.6rem;margin:.6rem 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:.7rem 1.1rem;min-width:140px;box-shadow:var(--shadow-sm)}
+.card .n{font-size:1.6rem;font-weight:800;color:var(--blue-dark)}
+.card .l{font-size:.78rem;color:var(--muted)}
+.info{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:.3rem 1.1rem .9rem;margin:.7rem 0;box-shadow:var(--shadow-sm)}
+.info dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:.6rem 0 0}
+.info dt{color:var(--muted);font-size:.85rem}.info dd{margin:0;font-size:.92rem}
+/* barrinha da linha do tempo do <noscript>. NÃO pode se chamar .bar: essa classe é a do
+   CONTEINER da topbar no ui.css e o height:14px daqui achatava o cabeçalho inteiro. */
+.tbar{background:var(--blue-soft);height:14px;display:inline-block;vertical-align:middle;border-radius:3px}
+.tbar.ac{background:#bfe8cd}
+.qa{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:.7rem 1.1rem;margin:.7rem 0;box-shadow:var(--shadow-sm)}
+.qa .q{white-space:pre-wrap;margin:.4rem 0}
+.qa .a{white-space:pre-wrap;margin:.4rem 0;padding:.5rem .7rem;background:var(--ok-bg);border-left:3px solid var(--ok);border-radius:6px}
+.qa .meta{color:var(--muted);font-size:.8rem}
+.swatch{display:inline-block;width:.9em;height:.9em;border-radius:50%;border:1px solid #9993;vertical-align:-.1em}
+/* bandeira = caixa fixa + imagem no CSS (uma vez por código, ver rep_flag): `contain` mantém a
+   proporção de qualquer bandeira dentro dela. */
+span.flag-mini{display:inline-block;width:27px;height:18px;max-width:100%;
+  background-repeat:no-repeat;background-position:center;background-size:contain;
+  vertical-align:middle;border-radius:2px;box-shadow:0 0 1px rgba(0,0,0,.45)}
+/* o tier de celular do ui.css manda `height:auto` na bandeira — regra pensada p/ <img>, que tem
+   proporção própria; num <span> ela zeraria a altura. */
+@media (max-width:640px){ table.score span.flag-mini{height:14px !important;width:100%} }
+.flag-mini{height:18px;vertical-align:middle;border-radius:2px;box-shadow:0 0 1px rgba(0,0,0,.45)}
+input.filter{padding:.45rem .7rem;border:1px solid #c8cfd9;border-radius:10px;margin:0 0 .7rem;width:280px;max-width:100%}
+footer{color:var(--muted);font-size:.78rem;margin:2rem 0 .6rem}
+.note{color:var(--muted);font-size:.85rem;margin:.4rem 0}
+/* a barra de filtros (.fbar) e a posição geral (.plg) moram no ui.css inlinado acima: são as
+   MESMAS do placar ao vivo — os dois filtram o mesmo placar. */
+</style>
+</head>
+<body>
+<header class="topbar"><div class="bar">
+<span class="brand"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJNT0og4oCUIE1lbGhvciBPbmxpbmUgSnVkZ2UiPgogIDx0aXRsZT5NT0og4oCUIE1lbGhvciBPbmxpbmUgSnVkZ2U8L3RpdGxlPgogIDxkZWZzPgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJtb2pUaWxlIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzNiODJlOCIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM3YzVjZmYiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9Im1valNoZWVuIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZmZmZmZiIgc3RvcC1vcGFjaXR5PSIuMjIiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIuNTUiIHN0b3AtY29sb3I9IiNmZmZmZmYiIHN0b3Atb3BhY2l0eT0iMCIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CiAgPCEtLSB0aWxlIChhcHAtaWNvbikgY29tIHNoZWVuICsgbGV2ZSBib3JkYSBjbGFyYSBwLyBzZXBhcmFyIGRvIHRvcGJhciBlc2N1cm8gLS0+CiAgPHJlY3QgeD0iNSIgeT0iNSIgd2lkdGg9IjU0IiBoZWlnaHQ9IjU0IiByeD0iMTUiIGZpbGw9InVybCgjbW9qVGlsZSkiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLW9wYWNpdHk9Ii4yNSIgc3Ryb2tlLXdpZHRoPSIxLjUiLz4KICA8cmVjdCB4PSI1IiB5PSI1IiB3aWR0aD0iNTQiIGhlaWdodD0iNTQiIHJ4PSIxNSIgZmlsbD0idXJsKCNtb2pTaGVlbikiLz4KICA8IS0tIOKckyA9IHZlcmVkaWN0byBBY2NlcHRlZCAo4omIIFNBVGlzZmlhYmxlKS4gTyBicmHDp28gbG9uZ28gc29iZSBjb21vIGEKICAgICAgIHRyYWpldMOzcmlhIGRlIHVtIHBsYW5vOyBvIOKIpyAoY29uanVuw6fDo28pIGZpY2EgaW5zaW51YWRvIG5vIHbDqXJ0aWNlIGRvIOKcky4gLS0+CiAgPHBhdGggZD0iTTE3IDM0IEwyNiA0MyBMNDUgMjIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLXdpZHRoPSI2LjIiCiAgICAgICAgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CiAgPCEtLSDiiqQgKHRydWUvdG9wKSA9IG8gbsOzLW1ldGEgZG8gcGxhbm86ICJzYXRpc2ZleiAvIG1ldGEgYXRpbmdpZGEiLgogICAgICAgQWNlbm8gYmVtIHN1dGlsIGEgU0FUICsgUGxhbmVqYW1lbnRvIEF1dG9tYXRpemFkby4gLS0+CiAgPGcgc3Ryb2tlPSIjZmZkMjNmIiBzdHJva2Utd2lkdGg9IjMuMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj4KICAgIDxsaW5lIHgxPSIzOSIgeTE9IjE1IiB4Mj0iNTEiIHkyPSIxNSIvPgogICAgPGxpbmUgeDE9IjQ1IiB5MT0iMTUiIHgyPSI0NSIgeTI9IjIyIi8+CiAgPC9nPgo8L3N2Zz4K" alt="MOJ"> MOJ</span>
+<span class="contest-topbar-title">IX Competição Feminina de Programação da UnB</span>
+<span class="spacer"></span>
+<span class="rep-sub">relatório da competição</span>
+</div></header>
+<nav class="repnav"><div class="wrap"><a href="index.html">🏆 Placar</a><a href="runs.html" class="on">📨 Runs</a><a href="clarifications.html">💬 Clarifications</a><a href="statistics.html">📊 Estatísticas</a><a href="documentos.html">📄 Documentos</a><a href="staff-tasks.html">🖨️ Tarefas do staff</a><a href="score-frozen.html">❄ Placar congelado</a></div></nav>
+<div class="wrap">
+<h2>Runs — todas as submissões</h2>
+<p class="note">Todas as submissões da prova (sem código-fonte e sem logs do juiz; veredicto canônico). Clique num cabeçalho para ordenar.</p>
+<label>Sede: <select id="frg"><option value="">todas</option></select></label> <input class="filter" id="fq" type="search" placeholder="filtrar por time, login, problema…">
+<div class="tblwrap"><table class="moj" id="runs">
+<thead><tr><th class="n">#</th><th class="n">Min</th><th>Hora</th><th>Time</th><th>Univ</th><th>Prob</th><th>Ling</th><th>Veredicto</th></tr></thead>
+<tbody>
+<tr data-login="superiorin4" data-region=""><td class="place" title="8a96ae540067e49ec256a13e81d95d91">1</td><td class="n">0</td><td>05/12 13:15:32</td><td class="team">[UnB] Gabrielly Batista de Freitas <span class="u">[superiorin4]</span></td><td></td><td><b>A</b></td><td>CPP</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorin15" data-region=""><td class="place" title="fdf52ca3804145170adcfb769b90e289">2</td><td class="n">0</td><td>05/12 13:15:34</td><td class="team">[UnB] Mylena Trindade de Mendonça <span class="u">[superiorin15]</span></td><td></td><td><b>A</b></td><td>CPP</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="ensinom7" data-region=""><td class="place" title="2f5aae9a662a3a75e177bd32759ee4fc">3</td><td class="n">0</td><td>05/12 13:15:54</td><td class="team">[Escola das Nações] Mirella Faur Capparelli de Vilhena <span class="u">[ensinom7]</span></td><td></td><td><b>A</b></td><td>PY</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="ensinom19" data-region=""><td class="place" title="00a814f223b024c16f8a6e688839d2d5">4</td><td class="n">1</td><td>05/12 13:16:11</td><td class="team">[CEMI 310/Santa Maria] Clara Isabela Ferreira Novais <span class="u">[ensinom19]</span></td><td></td><td><b>A</b></td><td>C</td><td class="v-rej">Compilation Error</td></tr>
+<tr data-login="superiorin8" data-region=""><td class="place" title="c54c82a373370b99085b490d3c59f8dc">5</td><td class="n">1</td><td>05/12 13:16:17</td><td class="team">[UnB] Cibelly Lourenço Ferreira <span class="u">[superiorin8]</span></td><td></td><td><b>A</b></td><td>CPP</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorin1" data-region=""><td class="place" title="9a334fdbd1772bc59d8ef8c1da260a6c">6</td><td class="n">1</td><td>05/12 13:16:20</td><td class="team">[UnB] Thaís Gabriely Rocha Xavier <span class="u">[superiorin1]</span></td><td></td><td><b>B</b></td><td>C</td><td class="v-rej">Compilation Error</td></tr>
+<tr data-login="superiorin32" data-region=""><td class="place" title="8aad632edd262b5f1d2fed03eb3b04cd">7</td><td class="n">1</td><td>05/12 13:16:24</td><td class="team">[UnB] Helena Miranda Longo <span class="u">[superiorin32]</span></td><td></td><td><b>B</b></td><td>CPP</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="superiorin10" data-region=""><td class="place" title="30ba044b7df37b911393fbd18e080d58">8</td><td class="n">1</td><td>05/12 13:16:27</td><td class="team">[UnB] Letícia da Silva Pereira <span class="u">[superiorin10]</span></td><td></td><td><b>A</b></td><td>CPP</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorin16" data-region=""><td class="place" title="eb9a58a8517197e2670099743c22022b">9</td><td class="n">1</td><td>05/12 13:16:35</td><td class="team">[UnB] Maria Clara Sena de Lima <span class="u">[superiorin16]</span></td><td></td><td><b>A</b></td><td>CPP</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="ensinom4" data-region=""><td class="place" title="ed45c3dca772a3a8ba9991c523c241f2">10</td><td class="n">1</td><td>05/12 13:16:38</td><td class="team">[CEM417/Santa Maria] Lara Isabelle Araújo Matos <span class="u">[ensinom4]</span></td><td></td><td><b>A</b></td><td>C</td><td class="v-rej">Compilation Error</td></tr>
+<tr data-login="superiorin43" data-region=""><td class="place" title="4dcb04beaa7f9509bfc5c5a1a415643f">11</td><td class="n">1</td><td>05/12 13:16:39</td><td class="team">[] Geórgia Dourado Pinto Franca <span class="u">[superiorin43]</span></td><td></td><td><b>A</b></td><td>CPP</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorin32" data-region=""><td class="place" title="a79f8d805a763669b1588ce4d011d30e">12</td><td class="n">1</td><td>05/12 13:16:41</td><td class="team">[UnB] Helena Miranda Longo <span class="u">[superiorin32]</span></td><td></td><td><b>A</b></td><td>CPP</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorin38" data-region=""><td class="place" title="890b41cc9683d1fad6fe37a25cc142e1">13</td><td class="n">1</td><td>05/12 13:16:45</td><td class="team">[UnB] Nyvea Paulla Tavares Monteiro <span class="u">[superiorin38]</span></td><td></td><td><b>A</b></td><td>C</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorin40" data-region=""><td class="place" title="94dad66705bb3c6e1536a7a61ccde768">14</td><td class="n">2</td><td>05/12 13:17:03</td><td class="team">[UnB] Valquíria dos Santos Machado <span class="u">[superiorin40]</span></td><td></td><td><b>A</b></td><td>C</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorext10" data-region=""><td class="place" title="4d724acae4dcf47cdbc56738ea687ec2">15</td><td class="n">2</td><td>05/12 13:17:19</td><td class="team">[UFG] Emilly Ranny Dias Silva <span class="u">[superiorext10]</span></td><td></td><td><b>A</b></td><td>CPP</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorin5" data-region=""><td class="place" title="1a765709ce51d2066ac8e41a7805fb1f">16</td><td class="n">2</td><td>05/12 13:17:19</td><td class="team">[UnB] Ana Luiza Campos Coelho <span class="u">[superiorin5]</span></td><td></td><td><b>A</b></td><td>C</td><td class="v-rej">Compilation Error</td></tr>
+<tr data-login="superiorin28" data-region=""><td class="place" title="6d4dfc19b56a4c2978076bb384236ccc">17</td><td class="n">2</td><td>05/12 13:17:22</td><td class="team">[UnB] Cecília Muniz dos Santos <span class="u">[superiorin28]</span></td><td></td><td><b>A</b></td><td>PY</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="ensinom4" data-region=""><td class="place" title="a3453a234cf217ba89d29fa071702a37">18</td><td class="n">2</td><td>05/12 13:17:40</td><td class="team">[CEM417/Santa Maria] Lara Isabelle Araújo Matos <span class="u">[ensinom4]</span></td><td></td><td><b>A</b></td><td>C</td><td class="v-rej">Compilation Error</td></tr>
+<tr data-login="superiorin1" data-region=""><td class="place" title="32d1fe0562a86160fc87afe6671c6924">19</td><td class="n">2</td><td>05/12 13:17:47</td><td class="team">[UnB] Thaís Gabriely Rocha Xavier <span class="u">[superiorin1]</span></td><td></td><td><b>A</b></td><td>C</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorin35" data-region=""><td class="place" title="f77003f10f163b21c1efc02ad4590b3b">20</td><td class="n">2</td><td>05/12 13:17:54</td><td class="team">[UnB] Ana Joyce Guedes Amorim da Silva <span class="u">[superiorin35]</span></td><td></td><td><b>A</b></td><td>PY</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorin23" data-region=""><td class="place" title="500b9a2c076156e8ee8da7a0e1db92b0">21</td><td class="n">2</td><td>05/12 13:17:55</td><td class="team">[UnB] Ananda de Castro Feitosa <span class="u">[superiorin23]</span></td><td></td><td><b>A</b></td><td>CPP</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorin13" data-region=""><td class="place" title="51e405604381b00b8c25357a26e99ce9">22</td><td class="n">3</td><td>05/12 13:18:09</td><td class="team">[UnB] Ana Clara Teixeira Guimarães <span class="u">[superiorin13]</span></td><td></td><td><b>A</b></td><td>CPP</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorext7" data-region=""><td class="place" title="888913f3161f02be1b1c7f6ba7f01526">23</td><td class="n">3</td><td>05/12 13:18:19</td><td class="team">[UFG] Rebeca Santana dos Santos Silva <span class="u">[superiorext7]</span></td><td></td><td><b>A</b></td><td>PY</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="ensinom7" data-region=""><td class="place" title="ebdef663ac90f5fd68a973f01cae213a">24</td><td class="n">3</td><td>05/12 13:18:28</td><td class="team">[Escola das Nações] Mirella Faur Capparelli de Vilhena <span class="u">[ensinom7]</span></td><td></td><td><b>B</b></td><td>PY</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorin33" data-region=""><td class="place" title="8796c2388e80f48d8ba8ba87f4db4ff7">25</td><td class="n">3</td><td>05/12 13:18:43</td><td class="team">[UnB] Liz Guimel de Souza Vieria <span class="u">[superiorin33]</span></td><td></td><td><b>A</b></td><td>CPP</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorin1" data-region=""><td class="place" title="5b47d9dfc0ee658f0037920f6b141344">26</td><td class="n">3</td><td>05/12 13:18:51</td><td class="team">[UnB] Thaís Gabriely Rocha Xavier <span class="u">[superiorin1]</span></td><td></td><td><b>B</b></td><td>C</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorin34" data-region=""><td class="place" title="04f576ce7e642f394e95d328fc1c435b">27</td><td class="n">4</td><td>05/12 13:19:04</td><td class="team">[UnB] Isadora Alves de Carvalho <span class="u">[superiorin34]</span></td><td></td><td><b>A</b></td><td>CPP</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="superiorin30" data-region=""><td class="place" title="0ffe630096adb440ae178fe909ad9da4">28</td><td class="n">4</td><td>05/12 13:19:07</td><td class="team">[UnB] Héllen Clícia Barros Rêgo <span class="u">[superiorin30]</span></td><td></td><td><b>A</b></td><td>C</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorin10" data-region=""><td class="place" title="0c0a6877d12f4703f7d66a002807e282">29</td><td class="n">4</td><td>05/12 13:19:12</td><td class="team">[UnB] Letícia da Silva Pereira <span class="u">[superiorin10]</span></td><td></td><td><b>B</b></td><td>CPP</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorin4" data-region=""><td class="place" title="f329c65dbe69634482fce237cfbc2c79">30</td><td class="n">4</td><td>05/12 13:19:15</td><td class="team">[UnB] Gabrielly Batista de Freitas <span class="u">[superiorin4]</span></td><td></td><td><b>B</b></td><td>CPP</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorin2" data-region=""><td class="place" title="41b01a02d8535768e073a23b98054607">31</td><td class="n">4</td><td>05/12 13:19:18</td><td class="team">[UnB] Andressa Vitória Gomes de Melo <span class="u">[superiorin2]</span></td><td></td><td><b>A</b></td><td>CPP</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorin22" data-region=""><td class="place" title="ea8e28e68fa5a3e2cf71ddef2d3eea7f">32</td><td class="n">4</td><td>05/12 13:19:25</td><td class="team">[UnB] Maria Clara Gomes da Silva <span class="u">[superiorin22]</span></td><td></td><td><b>A</b></td><td>C</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorin36" data-region=""><td class="place" title="dc11b8f47f9f9475cf9b510525f33c76">33</td><td class="n">4</td><td>05/12 13:19:26</td><td class="team">[UnB] Ana Luísa de Souza Paraguassu <span class="u">[superiorin36]</span></td><td></td><td><b>A</b></td><td>CPP</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorin5" data-region=""><td class="place" title="f10144f73bbe3fbf7a0771405cd6f32b">34</td><td class="n">4</td><td>05/12 13:19:30</td><td class="team">[UnB] Ana Luiza Campos Coelho <span class="u">[superiorin5]</span></td><td></td><td><b>B</b></td><td>CPP</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorext3" data-region=""><td class="place" title="831d3134573f56f827267f89ce8150c4">35</td><td class="n">4</td><td>05/12 13:19:31</td><td class="team">[IFB] Andressa Rocha <span class="u">[superiorext3]</span></td><td></td><td><b>A</b></td><td>PY</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="ensinom19" data-region=""><td class="place" title="60123d8b8ddc3e4b9254213bbea002b3">36</td><td class="n">4</td><td>05/12 13:19:44</td><td class="team">[CEMI 310/Santa Maria] Clara Isabela Ferreira Novais <span class="u">[ensinom19]</span></td><td></td><td><b>B</b></td><td>C</td><td class="v-rej">Compilation Error</td></tr>
+<tr data-login="superiorin38" data-region=""><td class="place" title="3948ae8effc0bb2581095934bd4911c2">37</td><td class="n">4</td><td>05/12 13:19:44</td><td class="team">[UnB] Nyvea Paulla Tavares Monteiro <span class="u">[superiorin38]</span></td><td></td><td><b>B</b></td><td>C</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="ensinom4" data-region=""><td class="place" title="b627603ecb5a9d806caef496b35d64aa">38</td><td class="n">4</td><td>05/12 13:19:51</td><td class="team">[CEM417/Santa Maria] Lara Isabelle Araújo Matos <span class="u">[ensinom4]</span></td><td></td><td><b>A</b></td><td>PY</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorin32" data-region=""><td class="place" title="88ee2462178e9206d99f6fb5c48575cb">39</td><td class="n">4</td><td>05/12 13:19:52</td><td class="team">[UnB] Helena Miranda Longo <span class="u">[superiorin32]</span></td><td></td><td><b>B</b></td><td>CPP</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorin5" data-region=""><td class="place" title="637f9376de0597b00a6c188d913ef319">40</td><td class="n">5</td><td>05/12 13:20:10</td><td class="team">[UnB] Ana Luiza Campos Coelho <span class="u">[superiorin5]</span></td><td></td><td><b>A</b></td><td>CPP</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorin34" data-region=""><td class="place" title="df51248b9c44ac4aab618756fbdaec57">41</td><td class="n">5</td><td>05/12 13:20:17</td><td class="team">[UnB] Isadora Alves de Carvalho <span class="u">[superiorin34]</span></td><td></td><td><b>A</b></td><td>CPP</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="superiorext10" data-region=""><td class="place" title="fec92eaf9e41ec593905238f25f0d093">42</td><td class="n">5</td><td>05/12 13:20:23</td><td class="team">[UFG] Emilly Ranny Dias Silva <span class="u">[superiorext10]</span></td><td></td><td><b>B</b></td><td>CPP</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="ensinom8" data-region=""><td class="place" title="40b9ce9bbce54439e35514391c6c7578">43</td><td class="n">5</td><td>05/12 13:20:54</td><td class="team">[CEL] Sofia Matos Lacerda <span class="u">[ensinom8]</span></td><td></td><td><b>A</b></td><td>PY</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="ensinom19" data-region=""><td class="place" title="684d9c4c67a574fb5dd6237244e687b9">44</td><td class="n">5</td><td>05/12 13:20:58</td><td class="team">[CEMI 310/Santa Maria] Clara Isabela Ferreira Novais <span class="u">[ensinom19]</span></td><td></td><td><b>A</b></td><td>C</td><td class="v-rej">Compilation Error</td></tr>
+<tr data-login="ensinom9" data-region=""><td class="place" title="f2404b1624e6aec03cfbc2245ae4a421">45</td><td class="n">6</td><td>05/12 13:21:05</td><td class="team">[CEMI 310/Santa Maria] Ana Carolina Ferreira da Conceição <span class="u">[ensinom9]</span></td><td></td><td><b>A</b></td><td>PY</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorin43" data-region=""><td class="place" title="93a58da346ae8e3cfaa58d8ed5a53b2e">46</td><td class="n">6</td><td>05/12 13:21:13</td><td class="team">[] Geórgia Dourado Pinto Franca <span class="u">[superiorin43]</span></td><td></td><td><b>B</b></td><td>CPP</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="ensinom21" data-region=""><td class="place" title="df24ab3466d90d4d04261dca62191819">47</td><td class="n">6</td><td>05/12 13:21:15</td><td class="team">[IFB-CCEI] Sofia Dias Bastos <span class="u">[ensinom21]</span></td><td></td><td><b>A</b></td><td>C</td><td class="v-rej">Compilation Error</td></tr>
+<tr data-login="superiorin34" data-region=""><td class="place" title="995bbce5e4d31ae5047764edeed8d35a">48</td><td class="n">6</td><td>05/12 13:21:23</td><td class="team">[UnB] Isadora Alves de Carvalho <span class="u">[superiorin34]</span></td><td></td><td><b>A</b></td><td>CPP</td><td class="v-rej">Compilation Error</td></tr>
+<tr data-login="ensinom19" data-region=""><td class="place" title="ec982bcd18648c4140b07375ed070d6f">49</td><td class="n">6</td><td>05/12 13:21:26</td><td class="team">[CEMI 310/Santa Maria] Clara Isabela Ferreira Novais <span class="u">[ensinom19]</span></td><td></td><td><b>B</b></td><td>PY</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="ensinom19" data-region=""><td class="place" title="2aa4669aa3de7b929a4c292118750dc8">50</td><td class="n">6</td><td>05/12 13:21:33</td><td class="team">[CEMI 310/Santa Maria] Clara Isabela Ferreira Novais <span class="u">[ensinom19]</span></td><td></td><td><b>A</b></td><td>C</td><td class="v-rej">Compilation Error</td></tr>
+<tr data-login="ensinom19" data-region=""><td class="place" title="cc5e944d5817d8ccca86528ad8e8b1a1">51</td><td class="n">6</td><td>05/12 13:21:36</td><td class="team">[CEMI 310/Santa Maria] Clara Isabela Ferreira Novais <span class="u">[ensinom19]</span></td><td></td><td><b>B</b></td><td>PY</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorin16" data-region=""><td class="place" title="3e1df4c21f872be59e45c4ae49523b18">52</td><td class="n">6</td><td>05/12 13:21:37</td><td class="team">[UnB] Maria Clara Sena de Lima <span class="u">[superiorin16]</span></td><td></td><td><b>B</b></td><td>CPP</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorin15" data-region=""><td class="place" title="c3fae2cce8d9e10ea0e05ae570b43b21">53</td><td class="n">6</td><td>05/12 13:21:47</td><td class="team">[UnB] Mylena Trindade de Mendonça <span class="u">[superiorin15]</span></td><td></td><td><b>B</b></td><td>CPP</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorin23" data-region=""><td class="place" title="556de25e1b4add13cc769c6df6a15d95">54</td><td class="n">6</td><td>05/12 13:21:47</td><td class="team">[UnB] Ananda de Castro Feitosa <span class="u">[superiorin23]</span></td><td></td><td><b>B</b></td><td>CPP</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorin8" data-region=""><td class="place" title="cc9d1e01f169b088cd29108672f7a3ce">55</td><td class="n">6</td><td>05/12 13:21:50</td><td class="team">[UnB] Cibelly Lourenço Ferreira <span class="u">[superiorin8]</span></td><td></td><td><b>B</b></td><td>CPP</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorin13" data-region=""><td class="place" title="729df92045b6635aa2f39a1f6c0d7a71">56</td><td class="n">6</td><td>05/12 13:21:53</td><td class="team">[UnB] Ana Clara Teixeira Guimarães <span class="u">[superiorin13]</span></td><td></td><td><b>B</b></td><td>CPP</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="ensinom19" data-region=""><td class="place" title="074a37bc0fdcad310dc76d1a26177d44">57</td><td class="n">6</td><td>05/12 13:21:55</td><td class="team">[CEMI 310/Santa Maria] Clara Isabela Ferreira Novais <span class="u">[ensinom19]</span></td><td></td><td><b>A</b></td><td>PY</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorin36" data-region=""><td class="place" title="cec15e428a9a3d50db9cc619125b58b5">58</td><td class="n">7</td><td>05/12 13:22:02</td><td class="team">[UnB] Ana Luísa de Souza Paraguassu <span class="u">[superiorin36]</span></td><td></td><td><b>B</b></td><td>CPP</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorext7" data-region=""><td class="place" title="236cebe537da3682a4f0ea9791d62f4a">59</td><td class="n">7</td><td>05/12 13:22:03</td><td class="team">[UFG] Rebeca Santana dos Santos Silva <span class="u">[superiorext7]</span></td><td></td><td><b>B</b></td><td>PY</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorin40" data-region=""><td class="place" title="cc8519aa2d3b61d9cd19273f07290df1">60</td><td class="n">7</td><td>05/12 13:22:12</td><td class="team">[UnB] Valquíria dos Santos Machado <span class="u">[superiorin40]</span></td><td></td><td><b>B</b></td><td>C</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="ensinom21" data-region=""><td class="place" title="b51cd005eadfed5d4491498fd5189f90">61</td><td class="n">7</td><td>05/12 13:22:22</td><td class="team">[IFB-CCEI] Sofia Dias Bastos <span class="u">[ensinom21]</span></td><td></td><td><b>A</b></td><td>C</td><td class="v-rej">Compilation Error</td></tr>
+<tr data-login="ensinom2" data-region=""><td class="place" title="09522caef2054d47c10f4ad7c6862e4d">62</td><td class="n">7</td><td>05/12 13:22:26</td><td class="team">[CEL] Sara Cerri Junqueira Reis <span class="u">[ensinom2]</span></td><td></td><td><b>A</b></td><td>PY</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorext9" data-region=""><td class="place" title="469520fe6643b7d3de00dfd129461b08">63</td><td class="n">7</td><td>05/12 13:22:32</td><td class="team">[UFG] Raphaelle Silva de Oliveira <span class="u">[superiorext9]</span></td><td></td><td><b>A</b></td><td>CPP</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="ensinom7" data-region=""><td class="place" title="e51768fadeafb0c49a79815e851b7ae5">64</td><td class="n">7</td><td>05/12 13:22:46</td><td class="team">[Escola das Nações] Mirella Faur Capparelli de Vilhena <span class="u">[ensinom7]</span></td><td></td><td><b>C</b></td><td>PY</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorin32" data-region=""><td class="place" title="cbd16bb748c7ebd930faf158205570db">65</td><td class="n">8</td><td>05/12 13:23:23</td><td class="team">[UnB] Helena Miranda Longo <span class="u">[superiorin32]</span></td><td></td><td><b>C</b></td><td>CPP</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="ensinom17" data-region=""><td class="place" title="4212a7c0adf49574361214ed8be22fa7">66</td><td class="n">9</td><td>05/12 13:24:06</td><td class="team">[CEMI 310/Santa Maria] Amanda Miranda Henriques <span class="u">[ensinom17]</span></td><td></td><td><b>A</b></td><td>PY</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="ensinom21" data-region=""><td class="place" title="9005add67515e3ce0b552a5326252739">67</td><td class="n">9</td><td>05/12 13:24:25</td><td class="team">[IFB-CCEI] Sofia Dias Bastos <span class="u">[ensinom21]</span></td><td></td><td><b>A</b></td><td>C</td><td class="v-rej">Compilation Error</td></tr>
+<tr data-login="superiorin28" data-region=""><td class="place" title="49f24294256f8cabf45448892e3a3886">68</td><td class="n">9</td><td>05/12 13:24:43</td><td class="team">[UnB] Cecília Muniz dos Santos <span class="u">[superiorin28]</span></td><td></td><td><b>B</b></td><td>CPP</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorin35" data-region=""><td class="place" title="499f4c0e63519c9638f2f315fad6e9a7">69</td><td class="n">9</td><td>05/12 13:24:55</td><td class="team">[UnB] Ana Joyce Guedes Amorim da Silva <span class="u">[superiorin35]</span></td><td></td><td><b>B</b></td><td>PY</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorin4" data-region=""><td class="place" title="957faea3659d2ba0f6da90a0c97c7b0f">70</td><td class="n">10</td><td>05/12 13:25:06</td><td class="team">[UnB] Gabrielly Batista de Freitas <span class="u">[superiorin4]</span></td><td></td><td><b>C</b></td><td>CPP</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="ensinom21" data-region=""><td class="place" title="cb399fbf44f83be28c43c8c3d06ef65b">71</td><td class="n">10</td><td>05/12 13:25:13</td><td class="team">[IFB-CCEI] Sofia Dias Bastos <span class="u">[ensinom21]</span></td><td></td><td><b>A</b></td><td>C</td><td class="v-rej">Compilation Error</td></tr>
+<tr data-login="ensinom4" data-region=""><td class="place" title="7a21ade9aeac0e75525a985e259ee2bf">72</td><td class="n">10</td><td>05/12 13:25:17</td><td class="team">[CEM417/Santa Maria] Lara Isabelle Araújo Matos <span class="u">[ensinom4]</span></td><td></td><td><b>B</b></td><td>PY</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorin40" data-region=""><td class="place" title="954be72f29f17cd2101f89ec4553dda0">73</td><td class="n">10</td><td>05/12 13:25:57</td><td class="team">[UnB] Valquíria dos Santos Machado <span class="u">[superiorin40]</span></td><td></td><td><b>C</b></td><td>C</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="ensinom21" data-region=""><td class="place" title="8efc640e2edb88b5a2287ddda1366856">74</td><td class="n">11</td><td>05/12 13:26:01</td><td class="team">[IFB-CCEI] Sofia Dias Bastos <span class="u">[ensinom21]</span></td><td></td><td><b>A</b></td><td>C</td><td class="v-rej">Compilation Error</td></tr>
+<tr data-login="ensinom21" data-region=""><td class="place" title="fdb6be008a93268ff4a4d44d185b1052">75</td><td class="n">11</td><td>05/12 13:26:38</td><td class="team">[IFB-CCEI] Sofia Dias Bastos <span class="u">[ensinom21]</span></td><td></td><td><b>A</b></td><td>C</td><td class="v-rej">Compilation Error</td></tr>
+<tr data-login="superiorin30" data-region=""><td class="place" title="2b945c4a48dd7fdd894b7f24497c83a4">76</td><td class="n">11</td><td>05/12 13:26:48</td><td class="team">[UnB] Héllen Clícia Barros Rêgo <span class="u">[superiorin30]</span></td><td></td><td><b>B</b></td><td>C</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="superiorin5" data-region=""><td class="place" title="4c4e0f176f04e11f83bac0a9398bd206">77</td><td class="n">11</td><td>05/12 13:26:49</td><td class="team">[UnB] Ana Luiza Campos Coelho <span class="u">[superiorin5]</span></td><td></td><td><b>C</b></td><td>CPP</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorin36" data-region=""><td class="place" title="925a9e294f3ee2429bcc1f7bb6d61f53">78</td><td class="n">11</td><td>05/12 13:26:53</td><td class="team">[UnB] Ana Luísa de Souza Paraguassu <span class="u">[superiorin36]</span></td><td></td><td><b>C</b></td><td>CPP</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorin19" data-region=""><td class="place" title="a3c64e0643709b6835efff6abeb36bb4">79</td><td class="n">12</td><td>05/12 13:27:10</td><td class="team">[UnB] Leoyane Adiéfane S. De Almeida <span class="u">[superiorin19]</span></td><td></td><td><b>A</b></td><td>C</td><td class="v-rej">Compilation Error</td></tr>
+<tr data-login="superiorin39" data-region=""><td class="place" title="21d39dcc29355e53d1b59fd48b81edec">80</td><td class="n">12</td><td>05/12 13:27:10</td><td class="team">[UnB] Talita Ribeiro Nascimento <span class="u">[superiorin39]</span></td><td></td><td><b>A</b></td><td>PY</td><td class="v-rej">Compilation Error</td></tr>
+<tr data-login="ensinom21" data-region=""><td class="place" title="b52bc6ab188fbba65106acf9924ff9a1">81</td><td class="n">12</td><td>05/12 13:27:23</td><td class="team">[IFB-CCEI] Sofia Dias Bastos <span class="u">[ensinom21]</span></td><td></td><td><b>A</b></td><td>C</td><td class="v-rej">Compilation Error</td></tr>
+<tr data-login="superiorin38" data-region=""><td class="place" title="a43725b4dce035b0eb6cedfc9a0ad95f">82</td><td class="n">12</td><td>05/12 13:27:49</td><td class="team">[UnB] Nyvea Paulla Tavares Monteiro <span class="u">[superiorin38]</span></td><td></td><td><b>C</b></td><td>C</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorin43" data-region=""><td class="place" title="5241a7f130a9abd0bf8611069efcade1">83</td><td class="n">13</td><td>05/12 13:28:22</td><td class="team">[] Geórgia Dourado Pinto Franca <span class="u">[superiorin43]</span></td><td></td><td><b>C</b></td><td>CPP</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorin30" data-region=""><td class="place" title="36f1c4a04018e1986cd4e8988c3f9a73">84</td><td class="n">13</td><td>05/12 13:28:52</td><td class="team">[UnB] Héllen Clícia Barros Rêgo <span class="u">[superiorin30]</span></td><td></td><td><b>B</b></td><td>C</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="ensinom8" data-region=""><td class="place" title="286397afef870ec77eb62530b863a99a">85</td><td class="n">14</td><td>05/12 13:29:06</td><td class="team">[CEL] Sofia Matos Lacerda <span class="u">[ensinom8]</span></td><td></td><td><b>B</b></td><td>PY</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorin22" data-region=""><td class="place" title="45f681d06e013fe761b205a7b48c2569">86</td><td class="n">15</td><td>05/12 13:30:00</td><td class="team">[UnB] Maria Clara Gomes da Silva <span class="u">[superiorin22]</span></td><td></td><td><b>B</b></td><td>C</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="ensinom6" data-region=""><td class="place" title="c6de2f1c9ada66521dcd5e59f66e4d41">87</td><td class="n">15</td><td>05/12 13:30:58</td><td class="team">[IFB-CCEI] Vitória Vieira de Oliveira <span class="u">[ensinom6]</span></td><td></td><td><b>A</b></td><td>C</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorin2" data-region=""><td class="place" title="599c443481da9ed29ee5b6a2c626b58a">88</td><td class="n">16</td><td>05/12 13:31:11</td><td class="team">[UnB] Andressa Vitória Gomes de Melo <span class="u">[superiorin2]</span></td><td></td><td><b>B</b></td><td>CPP</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorin1" data-region=""><td class="place" title="268272412cf7d8c6e8a2027fd254f42e">89</td><td class="n">16</td><td>05/12 13:31:27</td><td class="team">[UnB] Thaís Gabriely Rocha Xavier <span class="u">[superiorin1]</span></td><td></td><td><b>C</b></td><td>C</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorin16" data-region=""><td class="place" title="da82970ed3f474980e5be9507ba6c155">90</td><td class="n">16</td><td>05/12 13:31:46</td><td class="team">[UnB] Maria Clara Sena de Lima <span class="u">[superiorin16]</span></td><td></td><td><b>C</b></td><td>CPP</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorin32" data-region=""><td class="place" title="c8509d69ec82ee7b79186c643f460f16">91</td><td class="n">17</td><td>05/12 13:32:11</td><td class="team">[UnB] Helena Miranda Longo <span class="u">[superiorin32]</span></td><td></td><td><b>D</b></td><td>CPP</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorin19" data-region=""><td class="place" title="0e3ab6872be146bb27cbcdcd1e89e384">92</td><td class="n">18</td><td>05/12 13:33:01</td><td class="team">[UnB] Leoyane Adiéfane S. De Almeida <span class="u">[superiorin19]</span></td><td></td><td><b>A</b></td><td>C</td><td class="v-rej">Compilation Error</td></tr>
+<tr data-login="superiorin36" data-region=""><td class="place" title="d2807e9e8b8ec8b275d832f96edfebe9">93</td><td class="n">18</td><td>05/12 13:33:13</td><td class="team">[UnB] Ana Luísa de Souza Paraguassu <span class="u">[superiorin36]</span></td><td></td><td><b>D</b></td><td>CPP</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="ensinom16" data-region=""><td class="place" title="4bdf89d03ffe35d008d74af8ce58ac7c">94</td><td class="n">18</td><td>05/12 13:33:18</td><td class="team">[CEMI 310/Santa Maria] Karinny Neres Alves <span class="u">[ensinom16]</span></td><td></td><td><b>A</b></td><td>C</td><td class="v-rej">Compilation Error</td></tr>
+<tr data-login="superiorin5" data-region=""><td class="place" title="1007947dfe5c80a9cf75411409ccca09">95</td><td class="n">18</td><td>05/12 13:33:29</td><td class="team">[UnB] Ana Luiza Campos Coelho <span class="u">[superiorin5]</span></td><td></td><td><b>D</b></td><td>CPP</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorin13" data-region=""><td class="place" title="0dba2c13f3d61b69542b44e7d1644945">96</td><td class="n">18</td><td>05/12 13:33:32</td><td class="team">[UnB] Ana Clara Teixeira Guimarães <span class="u">[superiorin13]</span></td><td></td><td><b>C</b></td><td>CPP</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorext9" data-region=""><td class="place" title="490ef1e23b6273a374356fb96455aa7e">97</td><td class="n">18</td><td>05/12 13:33:58</td><td class="team">[UFG] Raphaelle Silva de Oliveira <span class="u">[superiorext9]</span></td><td></td><td><b>B</b></td><td>CPP</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorin3" data-region=""><td class="place" title="3942e0a783febf7bd6d9b07454acc16e">98</td><td class="n">20</td><td>05/12 13:35:17</td><td class="team">[UnB] Ana Carolina Sousa Gonçalves da Silva <span class="u">[superiorin3]</span></td><td></td><td><b>A</b></td><td>CPP</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorin33" data-region=""><td class="place" title="e45205c5cc447b3d1c5e0631bd938043">99</td><td class="n">20</td><td>05/12 13:35:25</td><td class="team">[UnB] Liz Guimel de Souza Vieria <span class="u">[superiorin33]</span></td><td></td><td><b>B</b></td><td>CPP</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="ensinom19" data-region=""><td class="place" title="b7dcf4960dddcfe6a1300e72ea108726">100</td><td class="n">20</td><td>05/12 13:35:32</td><td class="team">[CEMI 310/Santa Maria] Clara Isabela Ferreira Novais <span class="u">[ensinom19]</span></td><td></td><td><b>D</b></td><td>PY</td><td class="v-rej">Compilation Error</td></tr>
+<tr data-login="ensinom6" data-region=""><td class="place" title="01ae417279580fea5534e97104d1d83f">101</td><td class="n">20</td><td>05/12 13:35:40</td><td class="team">[IFB-CCEI] Vitória Vieira de Oliveira <span class="u">[ensinom6]</span></td><td></td><td><b>B</b></td><td>C</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="ensinom4" data-region=""><td class="place" title="3ad95b83456220bf738cfdbbcb433301">102</td><td class="n">21</td><td>05/12 13:36:07</td><td class="team">[CEM417/Santa Maria] Lara Isabelle Araújo Matos <span class="u">[ensinom4]</span></td><td></td><td><b>C</b></td><td>PY</td><td class="v-rej">Runtime Error</td></tr>
+<tr data-login="superiorin38" data-region=""><td class="place" title="2b058fec9afea7cd827b41fce7b1d138">103</td><td class="n">21</td><td>05/12 13:36:54</td><td class="team">[UnB] Nyvea Paulla Tavares Monteiro <span class="u">[superiorin38]</span></td><td></td><td><b>D</b></td><td>C</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="superiorin34" data-region=""><td class="place" title="8b5d0dab75de072abb288d6508294d43">104</td><td class="n">22</td><td>05/12 13:37:06</td><td class="team">[UnB] Isadora Alves de Carvalho <span class="u">[superiorin34]</span></td><td></td><td><b>A</b></td><td>CPP</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="ensinom7" data-region=""><td class="place" title="084ba5ec3d3b192ffc5af8e21a6d6381">105</td><td class="n">22</td><td>05/12 13:37:33</td><td class="team">[Escola das Nações] Mirella Faur Capparelli de Vilhena <span class="u">[ensinom7]</span></td><td></td><td><b>D</b></td><td>PY</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="ensinom11" data-region=""><td class="place" title="2b264b7def8f8aaea4d01a2bf2c9d331">106</td><td class="n">22</td><td>05/12 13:37:38</td><td class="team">[Ideal Jequitibá] Ana Luísa Pirolo Oliveira <span class="u">[ensinom11]</span></td><td></td><td><b>A</b></td><td>C</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="superiorin39" data-region=""><td class="place" title="ccbe5e6eada4d8655535d6e12067ba98">107</td><td class="n">22</td><td>05/12 13:37:45</td><td class="team">[UnB] Talita Ribeiro Nascimento <span class="u">[superiorin39]</span></td><td></td><td><b>A</b></td><td>CPP</td><td class="v-rej">Compilation Error</td></tr>
+<tr data-login="superiorin4" data-region=""><td class="place" title="02f469e5ed86bc4fc3a80f380db2b588">108</td><td class="n">22</td><td>05/12 13:37:54</td><td class="team">[UnB] Gabrielly Batista de Freitas <span class="u">[superiorin4]</span></td><td></td><td><b>D</b></td><td>CPP</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="ensinom20" data-region=""><td class="place" title="a50ce621ca7620da092b94c99db3ecb9">109</td><td class="n">23</td><td>05/12 13:38:10</td><td class="team">[IFB-CCEI] Winne Lemes Barcellos <span class="u">[ensinom20]</span></td><td></td><td><b>B</b></td><td>C</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorin2" data-region=""><td class="place" title="7622c40d4da97a7d0cf3cf7605edd280">110</td><td class="n">23</td><td>05/12 13:38:11</td><td class="team">[UnB] Andressa Vitória Gomes de Melo <span class="u">[superiorin2]</span></td><td></td><td><b>C</b></td><td>CPP</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="superiorin19" data-region=""><td class="place" title="681b68babd5cf88fc44c28720641258f">111</td><td class="n">23</td><td>05/12 13:38:13</td><td class="team">[UnB] Leoyane Adiéfane S. De Almeida <span class="u">[superiorin19]</span></td><td></td><td><b>A</b></td><td>C</td><td class="v-rej">Compilation Error</td></tr>
+<tr data-login="superiorext7" data-region=""><td class="place" title="333fe0f3fd3712d3717c6caa1f63c8af">112</td><td class="n">23</td><td>05/12 13:38:28</td><td class="team">[UFG] Rebeca Santana dos Santos Silva <span class="u">[superiorext7]</span></td><td></td><td><b>C</b></td><td>PY</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorin38" data-region=""><td class="place" title="973f319aad3898775301f4b4a4355824">113</td><td class="n">23</td><td>05/12 13:38:34</td><td class="team">[UnB] Nyvea Paulla Tavares Monteiro <span class="u">[superiorin38]</span></td><td></td><td><b>D</b></td><td>C</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="superiorin28" data-region=""><td class="place" title="18feeee9036fffa34f37c70224f24d60">114</td><td class="n">23</td><td>05/12 13:38:51</td><td class="team">[UnB] Cecília Muniz dos Santos <span class="u">[superiorin28]</span></td><td></td><td><b>C</b></td><td>CPP</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="ensinom9" data-region=""><td class="place" title="4c0bb307a639380656429995b787f836">115</td><td class="n">24</td><td>05/12 13:39:01</td><td class="team">[CEMI 310/Santa Maria] Ana Carolina Ferreira da Conceição <span class="u">[ensinom9]</span></td><td></td><td><b>B</b></td><td>PY</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorin40" data-region=""><td class="place" title="73539c4b80a02f00c7a761213b622acd">116</td><td class="n">24</td><td>05/12 13:39:01</td><td class="team">[UnB] Valquíria dos Santos Machado <span class="u">[superiorin40]</span></td><td></td><td><b>D</b></td><td>C</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="superiorin8" data-region=""><td class="place" title="a0a5d338d19518ebcd175ba35e299d81">117</td><td class="n">24</td><td>05/12 13:39:14</td><td class="team">[UnB] Cibelly Lourenço Ferreira <span class="u">[superiorin8]</span></td><td></td><td><b>C</b></td><td>CPP</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="ensinom11" data-region=""><td class="place" title="fc3f152265c86c67e6c84d38315fde17">118</td><td class="n">24</td><td>05/12 13:39:43</td><td class="team">[Ideal Jequitibá] Ana Luísa Pirolo Oliveira <span class="u">[ensinom11]</span></td><td></td><td><b>A</b></td><td>C</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="superiorin19" data-region=""><td class="place" title="541fa8ec4f75a3b7537c0c004633dd4d">119</td><td class="n">24</td><td>05/12 13:39:49</td><td class="team">[UnB] Leoyane Adiéfane S. De Almeida <span class="u">[superiorin19]</span></td><td></td><td><b>A</b></td><td>C</td><td class="v-rej">Compilation Error</td></tr>
+<tr data-login="ensinom11" data-region=""><td class="place" title="664f5e0a893ea6b3c9f9f8aa532a92d5">120</td><td class="n">25</td><td>05/12 13:40:03</td><td class="team">[Ideal Jequitibá] Ana Luísa Pirolo Oliveira <span class="u">[ensinom11]</span></td><td></td><td><b>B</b></td><td>C</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorin5" data-region=""><td class="place" title="1d781162f2e4f557f6cee7c87763b60e">121</td><td class="n">25</td><td>05/12 13:40:04</td><td class="team">[UnB] Ana Luiza Campos Coelho <span class="u">[superiorin5]</span></td><td></td><td><b>E</b></td><td>CPP</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorin38" data-region=""><td class="place" title="dd67f9f868375860fe1d04d62118fe63">122</td><td class="n">25</td><td>05/12 13:40:15</td><td class="team">[UnB] Nyvea Paulla Tavares Monteiro <span class="u">[superiorin38]</span></td><td></td><td><b>D</b></td><td>C</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorin15" data-region=""><td class="place" title="3edba55157526b10b18883b361752266">123</td><td class="n">25</td><td>05/12 13:40:32</td><td class="team">[UnB] Mylena Trindade de Mendonça <span class="u">[superiorin15]</span></td><td></td><td><b>C</b></td><td>CPP</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorin22" data-region=""><td class="place" title="cd8b25a0ef2eca0ef0484bf90692bc00">124</td><td class="n">25</td><td>05/12 13:40:46</td><td class="team">[UnB] Maria Clara Gomes da Silva <span class="u">[superiorin22]</span></td><td></td><td><b>C</b></td><td>C</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="ensinom2" data-region=""><td class="place" title="a7f331fa564287046fff77bb7786875f">125</td><td class="n">25</td><td>05/12 13:40:52</td><td class="team">[CEL] Sara Cerri Junqueira Reis <span class="u">[ensinom2]</span></td><td></td><td><b>B</b></td><td>PY</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorin28" data-region=""><td class="place" title="85ce5a05187c34186739ce12a4a7d2cc">126</td><td class="n">26</td><td>05/12 13:41:24</td><td class="team">[UnB] Cecília Muniz dos Santos <span class="u">[superiorin28]</span></td><td></td><td><b>C</b></td><td>CPP</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="ensinom19" data-region=""><td class="place" title="5c24013e9ca1d24be936218e2b8018b7">127</td><td class="n">26</td><td>05/12 13:41:30</td><td class="team">[CEMI 310/Santa Maria] Clara Isabela Ferreira Novais <span class="u">[ensinom19]</span></td><td></td><td><b>D</b></td><td>PY</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="ensinom7" data-region=""><td class="place" title="7200f3c0145f7654b9bb8713ac87c6a6">128</td><td class="n">26</td><td>05/12 13:41:31</td><td class="team">[Escola das Nações] Mirella Faur Capparelli de Vilhena <span class="u">[ensinom7]</span></td><td></td><td><b>D</b></td><td>PY</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="superiorin36" data-region=""><td class="place" title="ce635e117322f0935cf9c71609da4116">129</td><td class="n">26</td><td>05/12 13:41:49</td><td class="team">[UnB] Ana Luísa de Souza Paraguassu <span class="u">[superiorin36]</span></td><td></td><td><b>E</b></td><td>CPP</td><td class="v-rej">Runtime Error</td></tr>
+<tr data-login="superiorin19" data-region=""><td class="place" title="667cd79de928eaa4e0d2d09d68181b6e">130</td><td class="n">27</td><td>05/12 13:42:04</td><td class="team">[UnB] Leoyane Adiéfane S. De Almeida <span class="u">[superiorin19]</span></td><td></td><td><b>A</b></td><td>C</td><td class="v-rej">Compilation Error</td></tr>
+<tr data-login="superiorin3" data-region=""><td class="place" title="d31063dd0846f3390bd4455f1b8addeb">131</td><td class="n">27</td><td>05/12 13:42:06</td><td class="team">[UnB] Ana Carolina Sousa Gonçalves da Silva <span class="u">[superiorin3]</span></td><td></td><td><b>B</b></td><td>CPP</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorin34" data-region=""><td class="place" title="0a6cf1059e2b56c3e2acf51a840cb4ef">132</td><td class="n">27</td><td>05/12 13:42:43</td><td class="team">[UnB] Isadora Alves de Carvalho <span class="u">[superiorin34]</span></td><td></td><td><b>B</b></td><td>CPP</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorin33" data-region=""><td class="place" title="98505a510b994bb1665bc57366e52818">133</td><td class="n">27</td><td>05/12 13:42:48</td><td class="team">[UnB] Liz Guimel de Souza Vieria <span class="u">[superiorin33]</span></td><td></td><td><b>C</b></td><td>CPP</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="ensinom7" data-region=""><td class="place" title="8ea6a19bf3ae3d225203c23f12d7d1eb">134</td><td class="n">28</td><td>05/12 13:43:33</td><td class="team">[Escola das Nações] Mirella Faur Capparelli de Vilhena <span class="u">[ensinom7]</span></td><td></td><td><b>D</b></td><td>PY</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="superiorin39" data-region=""><td class="place" title="523620183e8dbaad613cd6ba720a1d85">135</td><td class="n">29</td><td>05/12 13:44:04</td><td class="team">[UnB] Talita Ribeiro Nascimento <span class="u">[superiorin39]</span></td><td></td><td><b>A</b></td><td>CPP</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorin32" data-region=""><td class="place" title="da5cf045ad5eed59e1c2f90c1073f32d">136</td><td class="n">29</td><td>05/12 13:44:06</td><td class="team">[UnB] Helena Miranda Longo <span class="u">[superiorin32]</span></td><td></td><td><b>E</b></td><td>CPP</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorext3" data-region=""><td class="place" title="64bfbb7e2a248f83e644e5ac43442969">137</td><td class="n">29</td><td>05/12 13:44:26</td><td class="team">[IFB] Andressa Rocha <span class="u">[superiorext3]</span></td><td></td><td><b>B</b></td><td>PY</td><td class="v-rej">Runtime Error</td></tr>
+<tr data-login="ensinom8" data-region=""><td class="place" title="26dd9eb37865c0e6bf487ce98b08b5c0">138</td><td class="n">29</td><td>05/12 13:44:55</td><td class="team">[CEL] Sofia Matos Lacerda <span class="u">[ensinom8]</span></td><td></td><td><b>C</b></td><td>PY</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="ensinom20" data-region=""><td class="place" title="5cffd42761c1386b6d436ad2a13cb06a">139</td><td class="n">29</td><td>05/12 13:44:59</td><td class="team">[IFB-CCEI] Winne Lemes Barcellos <span class="u">[ensinom20]</span></td><td></td><td><b>A</b></td><td>C</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="ensinom8" data-region=""><td class="place" title="0b5a71e6e187d88197a05e5363bfe81d">140</td><td class="n">31</td><td>05/12 13:46:19</td><td class="team">[CEL] Sofia Matos Lacerda <span class="u">[ensinom8]</span></td><td></td><td><b>C</b></td><td>PY</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorin19" data-region=""><td class="place" title="5444bb628bb5d679e3d7ed241d90ce4e">141</td><td class="n">31</td><td>05/12 13:46:22</td><td class="team">[UnB] Leoyane Adiéfane S. De Almeida <span class="u">[superiorin19]</span></td><td></td><td><b>A</b></td><td>C</td><td class="v-rej">Compilation Error</td></tr>
+<tr data-login="ensinom16" data-region=""><td class="place" title="50a6985574b2748c06e47a2b9651b15a">142</td><td class="n">31</td><td>05/12 13:46:41</td><td class="team">[CEMI 310/Santa Maria] Karinny Neres Alves <span class="u">[ensinom16]</span></td><td></td><td><b>A</b></td><td>PY</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="superiorext11" data-region=""><td class="place" title="6226be5b2fa39793cda8bf14fa17d63d">143</td><td class="n">31</td><td>05/12 13:46:42</td><td class="team">[UFG] Juliana Silva Santos <span class="u">[superiorext11]</span></td><td></td><td><b>B</b></td><td>PY</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="superiorin36" data-region=""><td class="place" title="5f0da636e06c4a2b9ac6123cce5e6aa7">144</td><td class="n">32</td><td>05/12 13:47:08</td><td class="team">[UnB] Ana Luísa de Souza Paraguassu <span class="u">[superiorin36]</span></td><td></td><td><b>E</b></td><td>CPP</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="superiorin13" data-region=""><td class="place" title="407f68384a94015987f25aacd4fb453a">145</td><td class="n">32</td><td>05/12 13:47:14</td><td class="team">[UnB] Ana Clara Teixeira Guimarães <span class="u">[superiorin13]</span></td><td></td><td><b>D</b></td><td>CPP</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorin40" data-region=""><td class="place" title="abb9c108ded1190b4b11501ce5c5db09">146</td><td class="n">33</td><td>05/12 13:48:03</td><td class="team">[UnB] Valquíria dos Santos Machado <span class="u">[superiorin40]</span></td><td></td><td><b>D</b></td><td>C</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="ensinom16" data-region=""><td class="place" title="74a442cd38ffba09c9e88b3458ab3f41">147</td><td class="n">33</td><td>05/12 13:48:41</td><td class="team">[CEMI 310/Santa Maria] Karinny Neres Alves <span class="u">[ensinom16]</span></td><td></td><td><b>A</b></td><td>PY</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="ensinom21" data-region=""><td class="place" title="3fa2ad2dcf1c7f9fb5f6cd0b048f4e32">148</td><td class="n">34</td><td>05/12 13:49:33</td><td class="team">[IFB-CCEI] Sofia Dias Bastos <span class="u">[ensinom21]</span></td><td></td><td><b>A</b></td><td>C</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorin19" data-region=""><td class="place" title="c8b890ead34ef6ccdf18a2aa1ccbf4f6">149</td><td class="n">34</td><td>05/12 13:49:44</td><td class="team">[UnB] Leoyane Adiéfane S. De Almeida <span class="u">[superiorin19]</span></td><td></td><td><b>A</b></td><td>C</td><td class="v-rej">Compilation Error</td></tr>
+<tr data-login="superiorin36" data-region=""><td class="place" title="22a77b03944ece4063f3855d0d426428">150</td><td class="n">35</td><td>05/12 13:50:12</td><td class="team">[UnB] Ana Luísa de Souza Paraguassu <span class="u">[superiorin36]</span></td><td></td><td><b>E</b></td><td>CPP</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorin19" data-region=""><td class="place" title="03a9b423f1921e8c002608d6214bd2a6">151</td><td class="n">36</td><td>05/12 13:51:03</td><td class="team">[UnB] Leoyane Adiéfane S. De Almeida <span class="u">[superiorin19]</span></td><td></td><td><b>A</b></td><td>C</td><td class="v-rej">Compilation Error</td></tr>
+<tr data-login="superiorext3" data-region=""><td class="place" title="08c994e5ebc827dff316fde941dfd22d">152</td><td class="n">37</td><td>05/12 13:52:04</td><td class="team">[IFB] Andressa Rocha <span class="u">[superiorext3]</span></td><td></td><td><b>B</b></td><td>PY</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorin40" data-region=""><td class="place" title="2bb3570f805021a7b0ed8c513c73b9ab">153</td><td class="n">37</td><td>05/12 13:52:12</td><td class="team">[UnB] Valquíria dos Santos Machado <span class="u">[superiorin40]</span></td><td></td><td><b>D</b></td><td>C</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorin39" data-region=""><td class="place" title="e74641fdd9f413187502aed0be733b2b">154</td><td class="n">38</td><td>05/12 13:53:04</td><td class="team">[UnB] Talita Ribeiro Nascimento <span class="u">[superiorin39]</span></td><td></td><td><b>B</b></td><td>CPP</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorext11" data-region=""><td class="place" title="d8c43dc8911f08ff0a01d859f158c847">155</td><td class="n">38</td><td>05/12 13:53:33</td><td class="team">[UFG] Juliana Silva Santos <span class="u">[superiorext11]</span></td><td></td><td><b>A</b></td><td>PY</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="ensinom9" data-region=""><td class="place" title="fa584e5e271c0723dd77988832e825e8">156</td><td class="n">38</td><td>05/12 13:53:34</td><td class="team">[CEMI 310/Santa Maria] Ana Carolina Ferreira da Conceição <span class="u">[ensinom9]</span></td><td></td><td><b>C</b></td><td>PY</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="superiorin3" data-region=""><td class="place" title="18a5e2a6afad747f5c981aa34299ec1d">157</td><td class="n">38</td><td>05/12 13:53:58</td><td class="team">[UnB] Ana Carolina Sousa Gonçalves da Silva <span class="u">[superiorin3]</span></td><td></td><td><b>C</b></td><td>CPP</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorext11" data-region=""><td class="place" title="1729d62f961c9393a5aa5c1d62ac2ac8">158</td><td class="n">39</td><td>05/12 13:54:51</td><td class="team">[UFG] Juliana Silva Santos <span class="u">[superiorext11]</span></td><td></td><td><b>A</b></td><td>PY</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorin4" data-region=""><td class="place" title="73ef11ac22f0a7ca8e67d7ed5f4e240b">159</td><td class="n">41</td><td>05/12 13:56:10</td><td class="team">[UnB] Gabrielly Batista de Freitas <span class="u">[superiorin4]</span></td><td></td><td><b>E</b></td><td>CPP</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="ensinom5" data-region=""><td class="place" title="9be152b2484fcdefbf6f4cac6370d8b4">160</td><td class="n">41</td><td>05/12 13:56:46</td><td class="team">[CEM01/Paranoá] Alexia Caldeira Alves do Nascimento <span class="u">[ensinom5]</span></td><td></td><td><b>A</b></td><td>PY</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="superiorin8" data-region=""><td class="place" title="90d83ef24dad9333cb904e046d267e23">161</td><td class="n">43</td><td>05/12 13:58:04</td><td class="team">[UnB] Cibelly Lourenço Ferreira <span class="u">[superiorin8]</span></td><td></td><td><b>D</b></td><td>CPP</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="superiorin1" data-region=""><td class="place" title="a3319e6efb071668db6f80687128865f">162</td><td class="n">43</td><td>05/12 13:58:13</td><td class="team">[UnB] Thaís Gabriely Rocha Xavier <span class="u">[superiorin1]</span></td><td></td><td><b>D</b></td><td>C</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="superiorin39" data-region=""><td class="place" title="0a6f02f1657d177220a48505382006f3">163</td><td class="n">43</td><td>05/12 13:58:13</td><td class="team">[UnB] Talita Ribeiro Nascimento <span class="u">[superiorin39]</span></td><td></td><td><b>C</b></td><td>CPP</td><td class="v-rej">Compilation Error</td></tr>
+<tr data-login="ensinom6" data-region=""><td class="place" title="5127c10124c1311ac4e510378a1cddb9">164</td><td class="n">43</td><td>05/12 13:58:35</td><td class="team">[IFB-CCEI] Vitória Vieira de Oliveira <span class="u">[ensinom6]</span></td><td></td><td><b>C</b></td><td>C</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="ensinom5" data-region=""><td class="place" title="4a15bd353dddcb3c774ebfc86ffe9acb">165</td><td class="n">43</td><td>05/12 13:58:38</td><td class="team">[CEM01/Paranoá] Alexia Caldeira Alves do Nascimento <span class="u">[ensinom5]</span></td><td></td><td><b>A</b></td><td>PY</td><td class="v-rej">Runtime Error</td></tr>
+<tr data-login="ensinom4" data-region=""><td class="place" title="cd115a226e8a1d6d8119e0f1256294db">166</td><td class="n">43</td><td>05/12 13:58:44</td><td class="team">[CEM417/Santa Maria] Lara Isabelle Araújo Matos <span class="u">[ensinom4]</span></td><td></td><td><b>C</b></td><td>PY</td><td class="v-rej">Runtime Error</td></tr>
+<tr data-login="ensinom16" data-region=""><td class="place" title="e0f1f22073e62036c09439f2549ab83b">167</td><td class="n">43</td><td>05/12 13:58:47</td><td class="team">[CEMI 310/Santa Maria] Karinny Neres Alves <span class="u">[ensinom16]</span></td><td></td><td><b>A</b></td><td>PY</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorin16" data-region=""><td class="place" title="03787ad6114ae5343ceca176c70b7808">168</td><td class="n">44</td><td>05/12 13:59:33</td><td class="team">[UnB] Maria Clara Sena de Lima <span class="u">[superiorin16]</span></td><td></td><td><b>D</b></td><td>CPP</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="superiorin39" data-region=""><td class="place" title="595d0aeba3143a241b1fb53eff2923f6">169</td><td class="n">44</td><td>05/12 13:59:58</td><td class="team">[UnB] Talita Ribeiro Nascimento <span class="u">[superiorin39]</span></td><td></td><td><b>C</b></td><td>CPP</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorin30" data-region=""><td class="place" title="6ea4210c61b2b2a9e82ae2267165c818">170</td><td class="n">45</td><td>05/12 14:00:00</td><td class="team">[UnB] Héllen Clícia Barros Rêgo <span class="u">[superiorin30]</span></td><td></td><td><b>B</b></td><td>C</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="ensinom5" data-region=""><td class="place" title="7a87695e1bd38da4e377972593e95fe4">171</td><td class="n">45</td><td>05/12 14:00:54</td><td class="team">[CEM01/Paranoá] Alexia Caldeira Alves do Nascimento <span class="u">[ensinom5]</span></td><td></td><td><b>A</b></td><td>PY</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorext9" data-region=""><td class="place" title="ac9bea12f398fcf07927fe147698da5f">172</td><td class="n">46</td><td>05/12 14:01:08</td><td class="team">[UFG] Raphaelle Silva de Oliveira <span class="u">[superiorext9]</span></td><td></td><td><b>D</b></td><td>C</td><td class="v-rej">Compilation Error</td></tr>
+<tr data-login="ensinom19" data-region=""><td class="place" title="5c920725fddabd46a4c2e048a0e15fa2">173</td><td class="n">46</td><td>05/12 14:01:19</td><td class="team">[CEMI 310/Santa Maria] Clara Isabela Ferreira Novais <span class="u">[ensinom19]</span></td><td></td><td><b>E</b></td><td>C</td><td class="v-rej">Compilation Error</td></tr>
+<tr data-login="superiorin38" data-region=""><td class="place" title="a8da9f3001d6f5e796bcf143d524b69d">174</td><td class="n">46</td><td>05/12 14:01:31</td><td class="team">[UnB] Nyvea Paulla Tavares Monteiro <span class="u">[superiorin38]</span></td><td></td><td><b>E</b></td><td>C</td><td class="v-rej">Time Limit Exceeded</td></tr>
+<tr data-login="superiorext9" data-region=""><td class="place" title="c9960ac3b6cacc0f3261106647d7b084">175</td><td class="n">46</td><td>05/12 14:01:35</td><td class="team">[UFG] Raphaelle Silva de Oliveira <span class="u">[superiorext9]</span></td><td></td><td><b>D</b></td><td>CPP</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="superiorin13" data-region=""><td class="place" title="431e45fe3923a7d573a2715b149f9209">176</td><td class="n">46</td><td>05/12 14:01:41</td><td class="team">[UnB] Ana Clara Teixeira Guimarães <span class="u">[superiorin13]</span></td><td></td><td><b>E</b></td><td>CPP</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorext11" data-region=""><td class="place" title="e9bbc1516ca7be041984bdaa9888f7a1">177</td><td class="n">46</td><td>05/12 14:01:49</td><td class="team">[UFG] Juliana Silva Santos <span class="u">[superiorext11]</span></td><td></td><td><b>B</b></td><td>PY</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="ensinom19" data-region=""><td class="place" title="06b859cce04dcb978cf451ff444ccabf">178</td><td class="n">47</td><td>05/12 14:02:28</td><td class="team">[CEMI 310/Santa Maria] Clara Isabela Ferreira Novais <span class="u">[ensinom19]</span></td><td></td><td><b>E</b></td><td>C</td><td class="v-rej">Compilation Error</td></tr>
+<tr data-login="superiorext11" data-region=""><td class="place" title="528f618943c9db89ff6186a9cf6598de">179</td><td class="n">48</td><td>05/12 14:03:28</td><td class="team">[UFG] Juliana Silva Santos <span class="u">[superiorext11]</span></td><td></td><td><b>B</b></td><td>PY</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="superiorext11" data-region=""><td class="place" title="eacc7656a825c865bf566082646f3208">180</td><td class="n">49</td><td>05/12 14:04:42</td><td class="team">[UFG] Juliana Silva Santos <span class="u">[superiorext11]</span></td><td></td><td><b>B</b></td><td>PY</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="superiorext9" data-region=""><td class="place" title="f4f3357c57ce3b454b152eeae59ee056">181</td><td class="n">49</td><td>05/12 14:04:45</td><td class="team">[UFG] Raphaelle Silva de Oliveira <span class="u">[superiorext9]</span></td><td></td><td><b>D</b></td><td>CPP</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorin38" data-region=""><td class="place" title="a6e0d6316446018238834abd94eb64b7">182</td><td class="n">49</td><td>05/12 14:04:45</td><td class="team">[UnB] Nyvea Paulla Tavares Monteiro <span class="u">[superiorin38]</span></td><td></td><td><b>E</b></td><td>C</td><td class="v-rej">Time Limit Exceeded</td></tr>
+<tr data-login="ensinom4" data-region=""><td class="place" title="e7c33cd7e5ac70f37251ffa54575e4ef">183</td><td class="n">49</td><td>05/12 14:04:52</td><td class="team">[CEM417/Santa Maria] Lara Isabelle Araújo Matos <span class="u">[ensinom4]</span></td><td></td><td><b>C</b></td><td>PY</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="ensinom19" data-region=""><td class="place" title="3bb16832bfa562f0dbf24e032928b45c">184</td><td class="n">50</td><td>05/12 14:05:23</td><td class="team">[CEMI 310/Santa Maria] Clara Isabela Ferreira Novais <span class="u">[ensinom19]</span></td><td></td><td><b>E</b></td><td>PY</td><td class="v-rej">Runtime Error</td></tr>
+<tr data-login="superiorext10" data-region=""><td class="place" title="c51c11d1a140b38f3c219ce51a787668">185</td><td class="n">51</td><td>05/12 14:06:09</td><td class="team">[UFG] Emilly Ranny Dias Silva <span class="u">[superiorext10]</span></td><td></td><td><b>D</b></td><td>CPP</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="superiorext4" data-region=""><td class="place" title="19b73cde96b38f931eea7cba275be295">186</td><td class="n">51</td><td>05/12 14:06:31</td><td class="team">[CEUB] Maria rita verçosa gramosa <span class="u">[superiorext4]</span></td><td></td><td><b>A</b></td><td>CPP</td><td class="v-rej">Compilation Error</td></tr>
+<tr data-login="ensinom19" data-region=""><td class="place" title="a0a0fd986377af01ad82e88e922dedc7">187</td><td class="n">51</td><td>05/12 14:06:41</td><td class="team">[CEMI 310/Santa Maria] Clara Isabela Ferreira Novais <span class="u">[ensinom19]</span></td><td></td><td><b>E</b></td><td>PY</td><td class="v-rej">Runtime Error</td></tr>
+<tr data-login="superiorin40" data-region=""><td class="place" title="9b0b953313c835262383ef5bc943da85">188</td><td class="n">51</td><td>05/12 14:06:41</td><td class="team">[UnB] Valquíria dos Santos Machado <span class="u">[superiorin40]</span></td><td></td><td><b>E</b></td><td>C</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="superiorin19" data-region=""><td class="place" title="8a2531580bb11e3e6480d87c6d6aea82">189</td><td class="n">51</td><td>05/12 14:06:50</td><td class="team">[UnB] Leoyane Adiéfane S. De Almeida <span class="u">[superiorin19]</span></td><td></td><td><b>B</b></td><td>C</td><td class="v-rej">Compilation Error</td></tr>
+<tr data-login="ensinom9" data-region=""><td class="place" title="1b7fc68e505c1227b4bfb2dcdc0271f7">190</td><td class="n">52</td><td>05/12 14:07:31</td><td class="team">[CEMI 310/Santa Maria] Ana Carolina Ferreira da Conceição <span class="u">[ensinom9]</span></td><td></td><td><b>C</b></td><td>C</td><td class="v-rej">Compilation Error</td></tr>
+<tr data-login="superiorin8" data-region=""><td class="place" title="0aa6b8eae22ba43d6a4b0ae3c7622204">191</td><td class="n">52</td><td>05/12 14:07:53</td><td class="team">[UnB] Cibelly Lourenço Ferreira <span class="u">[superiorin8]</span></td><td></td><td><b>D</b></td><td>CPP</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorin19" data-region=""><td class="place" title="40ce7762d150a5aa5edc7d7947728369">192</td><td class="n">52</td><td>05/12 14:07:59</td><td class="team">[UnB] Leoyane Adiéfane S. De Almeida <span class="u">[superiorin19]</span></td><td></td><td><b>A</b></td><td>C</td><td class="v-rej">Compilation Error</td></tr>
+<tr data-login="ensinom19" data-region=""><td class="place" title="8c37650b69d1122ccf73209b4218736d">193</td><td class="n">53</td><td>05/12 14:08:05</td><td class="team">[CEMI 310/Santa Maria] Clara Isabela Ferreira Novais <span class="u">[ensinom19]</span></td><td></td><td><b>E</b></td><td>PY</td><td class="v-rej">Runtime Error</td></tr>
+<tr data-login="ensinom6" data-region=""><td class="place" title="cd6517435015868a70fd3be318f006fd">194</td><td class="n">53</td><td>05/12 14:08:36</td><td class="team">[IFB-CCEI] Vitória Vieira de Oliveira <span class="u">[ensinom6]</span></td><td></td><td><b>C</b></td><td>C</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="ensinom8" data-region=""><td class="place" title="f943986ccaaa6680fcba7568d38dc5b8">195</td><td class="n">53</td><td>05/12 14:08:47</td><td class="team">[CEL] Sofia Matos Lacerda <span class="u">[ensinom8]</span></td><td></td><td><b>E</b></td><td>PY</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="superiorin19" data-region=""><td class="place" title="6c92edc6154806fba70f981d71328762">196</td><td class="n">53</td><td>05/12 14:08:51</td><td class="team">[UnB] Leoyane Adiéfane S. De Almeida <span class="u">[superiorin19]</span></td><td></td><td><b>A</b></td><td>C</td><td class="v-rej">Compilation Error</td></tr>
+<tr data-login="superiorext11" data-region=""><td class="place" title="fac411a404822bca332266a86bae94c6">197</td><td class="n">54</td><td>05/12 14:09:36</td><td class="team">[UFG] Juliana Silva Santos <span class="u">[superiorext11]</span></td><td></td><td><b>B</b></td><td>C</td><td class="v-rej">Compilation Error</td></tr>
+<tr data-login="superiorin39" data-region=""><td class="place" title="8e3844b23505452ec957c000b0c4b37b">198</td><td class="n">55</td><td>05/12 14:10:06</td><td class="team">[UnB] Talita Ribeiro Nascimento <span class="u">[superiorin39]</span></td><td></td><td><b>D</b></td><td>CPP</td><td class="v-rej">Compilation Error</td></tr>
+<tr data-login="superiorext11" data-region=""><td class="place" title="982dbf09881570e7a27248f771658438">199</td><td class="n">56</td><td>05/12 14:11:12</td><td class="team">[UFG] Juliana Silva Santos <span class="u">[superiorext11]</span></td><td></td><td><b>B</b></td><td>PY</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="ensinom11" data-region=""><td class="place" title="0bf0ae34566770a1193119e78e040fb4">200</td><td class="n">57</td><td>05/12 14:12:32</td><td class="team">[Ideal Jequitibá] Ana Luísa Pirolo Oliveira <span class="u">[ensinom11]</span></td><td></td><td><b>C</b></td><td>C</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="superiorin1" data-region=""><td class="place" title="b5fe44fe130a6f7c66f161dc6eb12b35">201</td><td class="n">57</td><td>05/12 14:12:40</td><td class="team">[UnB] Thaís Gabriely Rocha Xavier <span class="u">[superiorin1]</span></td><td></td><td><b>D</b></td><td>C</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="superiorin5" data-region=""><td class="place" title="6e46333c57edd51b0dc6b0d831b56aee">202</td><td class="n">59</td><td>05/12 14:14:08</td><td class="team">[UnB] Ana Luiza Campos Coelho <span class="u">[superiorin5]</span></td><td></td><td><b>F</b></td><td>CPP</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorin16" data-region=""><td class="place" title="fb9c7e41ff9109fbe8d8ecd6a37832fe">203</td><td class="n">62</td><td>05/12 14:17:03</td><td class="team">[UnB] Maria Clara Sena de Lima <span class="u">[superiorin16]</span></td><td></td><td><b>D</b></td><td>CPP</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="superiorin40" data-region=""><td class="place" title="e078e3ca51072ba54e2d3f08e0703bab">204</td><td class="n">62</td><td>05/12 14:17:11</td><td class="team">[UnB] Valquíria dos Santos Machado <span class="u">[superiorin40]</span></td><td></td><td><b>E</b></td><td>C</td><td class="v-rej">Time Limit Exceeded</td></tr>
+<tr data-login="superiorin4" data-region=""><td class="place" title="009d4e62b51c96e4f95d460a7f5e8c01">205</td><td class="n">63</td><td>05/12 14:18:03</td><td class="team">[UnB] Gabrielly Batista de Freitas <span class="u">[superiorin4]</span></td><td></td><td><b>E</b></td><td>CPP</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="superiorext10" data-region=""><td class="place" title="891c743f78c56acf172c5c279bcae68c">206</td><td class="n">63</td><td>05/12 14:18:04</td><td class="team">[UFG] Emilly Ranny Dias Silva <span class="u">[superiorext10]</span></td><td></td><td><b>D</b></td><td>CPP</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="ensinom19" data-region=""><td class="place" title="97660294c4dc34d7bc9b5549546fcbcd">207</td><td class="n">63</td><td>05/12 14:18:22</td><td class="team">[CEMI 310/Santa Maria] Clara Isabela Ferreira Novais <span class="u">[ensinom19]</span></td><td></td><td><b>C</b></td><td>PY</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="ensinom21" data-region=""><td class="place" title="724dcbe1f407fb611f4844ef627698c2">208</td><td class="n">64</td><td>05/12 14:19:02</td><td class="team">[IFB-CCEI] Sofia Dias Bastos <span class="u">[ensinom21]</span></td><td></td><td><b>B</b></td><td>C</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorext4" data-region=""><td class="place" title="70c4dde46625b6026547e61f03b60f81">209</td><td class="n">64</td><td>05/12 14:19:56</td><td class="team">[CEUB] Maria rita verçosa gramosa <span class="u">[superiorext4]</span></td><td></td><td><b>A</b></td><td>CPP</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="ensinom11" data-region=""><td class="place" title="fa2d2e051c85ea0d1e7a30b369691669">210</td><td class="n">65</td><td>05/12 14:20:24</td><td class="team">[Ideal Jequitibá] Ana Luísa Pirolo Oliveira <span class="u">[ensinom11]</span></td><td></td><td><b>C</b></td><td>C</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorext11" data-region=""><td class="place" title="2e9bd7b4e1285e63615d70ee06882c48">211</td><td class="n">67</td><td>05/12 14:22:04</td><td class="team">[UFG] Juliana Silva Santos <span class="u">[superiorext11]</span></td><td></td><td><b>B</b></td><td>PY</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorin39" data-region=""><td class="place" title="4fbf520fe39087072a73011d9f28384e">212</td><td class="n">67</td><td>05/12 14:22:38</td><td class="team">[UnB] Talita Ribeiro Nascimento <span class="u">[superiorin39]</span></td><td></td><td><b>D</b></td><td>CPP</td><td class="v-rej">Compilation Error</td></tr>
+<tr data-login="ensinom19" data-region=""><td class="place" title="425d5502f5083ab78af86879be3c8f46">213</td><td class="n">68</td><td>05/12 14:23:27</td><td class="team">[CEMI 310/Santa Maria] Clara Isabela Ferreira Novais <span class="u">[ensinom19]</span></td><td></td><td><b>E</b></td><td>PY</td><td class="v-rej">Compilation Error</td></tr>
+<tr data-login="ensinom11" data-region=""><td class="place" title="865ccec5e0665721e7fb29b75a2c1a51">214</td><td class="n">68</td><td>05/12 14:23:40</td><td class="team">[Ideal Jequitibá] Ana Luísa Pirolo Oliveira <span class="u">[ensinom11]</span></td><td></td><td><b>A</b></td><td>C</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorin35" data-region=""><td class="place" title="991c56f8683ae4a16aa8892e5be2b590">215</td><td class="n">68</td><td>05/12 14:23:57</td><td class="team">[UnB] Ana Joyce Guedes Amorim da Silva <span class="u">[superiorin35]</span></td><td></td><td><b>C</b></td><td>CPP</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="ensinom2" data-region=""><td class="place" title="6b42c21f2ea57f515c30a49bd6cb73c4">216</td><td class="n">69</td><td>05/12 14:24:14</td><td class="team">[CEL] Sara Cerri Junqueira Reis <span class="u">[ensinom2]</span></td><td></td><td><b>C</b></td><td>PY</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorin10" data-region=""><td class="place" title="d78c3fdd7e20344d96c42258665f745e">217</td><td class="n">69</td><td>05/12 14:24:35</td><td class="team">[UnB] Letícia da Silva Pereira <span class="u">[superiorin10]</span></td><td></td><td><b>D</b></td><td>CPP</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="superiorin8" data-region=""><td class="place" title="db2356e1b115cccde31e667b3086ea6b">218</td><td class="n">70</td><td>05/12 14:25:55</td><td class="team">[UnB] Cibelly Lourenço Ferreira <span class="u">[superiorin8]</span></td><td></td><td><b>E</b></td><td>CPP</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="ensinom19" data-region=""><td class="place" title="b2121c9e60b52170a7c9efb0726b7429">219</td><td class="n">72</td><td>05/12 14:27:16</td><td class="team">[CEMI 310/Santa Maria] Clara Isabela Ferreira Novais <span class="u">[ensinom19]</span></td><td></td><td><b>E</b></td><td>PY</td><td class="v-rej">Compilation Error</td></tr>
+<tr data-login="superiorin39" data-region=""><td class="place" title="a86b190d445aac35aec61ed75b159717">220</td><td class="n">73</td><td>05/12 14:28:51</td><td class="team">[UnB] Talita Ribeiro Nascimento <span class="u">[superiorin39]</span></td><td></td><td><b>D</b></td><td>CPP</td><td class="v-rej">Compilation Error</td></tr>
+<tr data-login="superiorin39" data-region=""><td class="place" title="635260d96fc3088cd02e5db52154b18a">221</td><td class="n">75</td><td>05/12 14:30:00</td><td class="team">[UnB] Talita Ribeiro Nascimento <span class="u">[superiorin39]</span></td><td></td><td><b>D</b></td><td>CPP</td><td class="v-rej">Compilation Error</td></tr>
+<tr data-login="superiorin16" data-region=""><td class="place" title="71bade41ec5c8e4278af7739fd32d09a">222</td><td class="n">75</td><td>05/12 14:30:32</td><td class="team">[UnB] Maria Clara Sena de Lima <span class="u">[superiorin16]</span></td><td></td><td><b>D</b></td><td>C</td><td class="v-rej">Compilation Error</td></tr>
+<tr data-login="superiorin39" data-region=""><td class="place" title="f2756c1756ba723aef440d7c63fc2244">223</td><td class="n">75</td><td>05/12 14:30:43</td><td class="team">[UnB] Talita Ribeiro Nascimento <span class="u">[superiorin39]</span></td><td></td><td><b>D</b></td><td>CPP</td><td class="v-rej">Compilation Error</td></tr>
+<tr data-login="superiorin22" data-region=""><td class="place" title="4fa43297da4e76bd276d225c7b954277">224</td><td class="n">75</td><td>05/12 14:30:49</td><td class="team">[UnB] Maria Clara Gomes da Silva <span class="u">[superiorin22]</span></td><td></td><td><b>E</b></td><td>C</td><td class="v-rej">Runtime Error</td></tr>
+<tr data-login="superiorin10" data-region=""><td class="place" title="40bab6529ea4908444fd04a7f323d28d">225</td><td class="n">75</td><td>05/12 14:30:50</td><td class="team">[UnB] Letícia da Silva Pereira <span class="u">[superiorin10]</span></td><td></td><td><b>C</b></td><td>CPP</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorin16" data-region=""><td class="place" title="c07ad6bcd4aa888f162528d8e2630641">226</td><td class="n">75</td><td>05/12 14:30:58</td><td class="team">[UnB] Maria Clara Sena de Lima <span class="u">[superiorin16]</span></td><td></td><td><b>D</b></td><td>CPP</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="ensinom16" data-region=""><td class="place" title="2b94073bac799e98c91069d75418f88b">227</td><td class="n">76</td><td>05/12 14:31:12</td><td class="team">[CEMI 310/Santa Maria] Karinny Neres Alves <span class="u">[ensinom16]</span></td><td></td><td><b>B</b></td><td>C</td><td class="v-rej">Compilation Error</td></tr>
+<tr data-login="ensinom16" data-region=""><td class="place" title="b1e65d72a7c32752e507cd6f345a4389">228</td><td class="n">76</td><td>05/12 14:31:29</td><td class="team">[CEMI 310/Santa Maria] Karinny Neres Alves <span class="u">[ensinom16]</span></td><td></td><td><b>B</b></td><td>PY</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="ensinom9" data-region=""><td class="place" title="500a1abf541b6c73c0c38dd5f0085d79">229</td><td class="n">76</td><td>05/12 14:31:39</td><td class="team">[CEMI 310/Santa Maria] Ana Carolina Ferreira da Conceição <span class="u">[ensinom9]</span></td><td></td><td><b>C</b></td><td>PY</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorext4" data-region=""><td class="place" title="fbfe028aafdc1ca9b92d47e229702003">230</td><td class="n">77</td><td>05/12 14:32:44</td><td class="team">[CEUB] Maria rita verçosa gramosa <span class="u">[superiorext4]</span></td><td></td><td><b>B</b></td><td>C</td><td class="v-rej">Compilation Error</td></tr>
+<tr data-login="superiorin22" data-region=""><td class="place" title="baea2327cb777bf20705a02b770e977a">231</td><td class="n">77</td><td>05/12 14:32:51</td><td class="team">[UnB] Maria Clara Gomes da Silva <span class="u">[superiorin22]</span></td><td></td><td><b>E</b></td><td>C</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="superiorext4" data-region=""><td class="place" title="b115b5489bb9987990fa94110e4ae677">232</td><td class="n">77</td><td>05/12 14:32:54</td><td class="team">[CEUB] Maria rita verçosa gramosa <span class="u">[superiorext4]</span></td><td></td><td><b>B</b></td><td>CPP</td><td class="v-rej">Compilation Error</td></tr>
+<tr data-login="ensinom7" data-region=""><td class="place" title="56300cbabf688137689e16181d62d5ad">233</td><td class="n">78</td><td>05/12 14:33:44</td><td class="team">[Escola das Nações] Mirella Faur Capparelli de Vilhena <span class="u">[ensinom7]</span></td><td></td><td><b>D</b></td><td>PY</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="superiorin10" data-region=""><td class="place" title="f71503d22c8543df9ea0608dd3ed1972">234</td><td class="n">79</td><td>05/12 14:34:11</td><td class="team">[UnB] Letícia da Silva Pereira <span class="u">[superiorin10]</span></td><td></td><td><b>D</b></td><td>CPP</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="superiorin1" data-region=""><td class="place" title="0fece0981008229311769be1917dc769">235</td><td class="n">80</td><td>05/12 14:35:03</td><td class="team">[UnB] Thaís Gabriely Rocha Xavier <span class="u">[superiorin1]</span></td><td></td><td><b>D</b></td><td>C</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorin19" data-region=""><td class="place" title="ca08af956370a6971c9cb8bf40552d0f">236</td><td class="n">80</td><td>05/12 14:35:28</td><td class="team">[UnB] Leoyane Adiéfane S. De Almeida <span class="u">[superiorin19]</span></td><td></td><td><b>A</b></td><td>C</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorin34" data-region=""><td class="place" title="64e414ebef01344a5ef10a373538be2b">237</td><td class="n">82</td><td>05/12 14:37:56</td><td class="team">[UnB] Isadora Alves de Carvalho <span class="u">[superiorin34]</span></td><td></td><td><b>C</b></td><td>CPP</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="ensinom5" data-region=""><td class="place" title="78e31a2a7db1c50ed840c4531ed34016">238</td><td class="n">83</td><td>05/12 14:38:03</td><td class="team">[CEM01/Paranoá] Alexia Caldeira Alves do Nascimento <span class="u">[ensinom5]</span></td><td></td><td><b>A</b></td><td>PY</td><td class="v-rej">Runtime Error</td></tr>
+<tr data-login="ensinom5" data-region=""><td class="place" title="6c577ce4a33f258febfdcfca83b19288">239</td><td class="n">83</td><td>05/12 14:38:31</td><td class="team">[CEM01/Paranoá] Alexia Caldeira Alves do Nascimento <span class="u">[ensinom5]</span></td><td></td><td><b>B</b></td><td>PY</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorin36" data-region=""><td class="place" title="98f349feedb0eb1c31dd18d7198ab8b0">240</td><td class="n">83</td><td>05/12 14:38:36</td><td class="team">[UnB] Ana Luísa de Souza Paraguassu <span class="u">[superiorin36]</span></td><td></td><td><b>F</b></td><td>CPP</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorin30" data-region=""><td class="place" title="e521a880234797f4f2a17fe84904bc03">241</td><td class="n">83</td><td>05/12 14:38:53</td><td class="team">[UnB] Héllen Clícia Barros Rêgo <span class="u">[superiorin30]</span></td><td></td><td><b>C</b></td><td>C</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorext3" data-region=""><td class="place" title="075cfe4636b91e2c925b89c6f77d8209">242</td><td class="n">84</td><td>05/12 14:39:12</td><td class="team">[IFB] Andressa Rocha <span class="u">[superiorext3]</span></td><td></td><td><b>C</b></td><td>PY</td><td class="v-rej">Runtime Error</td></tr>
+<tr data-login="superiorin39" data-region=""><td class="place" title="02fc7aaf7d8301f61c6060cf8f0715bb">243</td><td class="n">84</td><td>05/12 14:39:42</td><td class="team">[UnB] Talita Ribeiro Nascimento <span class="u">[superiorin39]</span></td><td></td><td><b>D</b></td><td>PY</td><td class="v-rej">Compilation Error</td></tr>
+<tr data-login="superiorext3" data-region=""><td class="place" title="4c380c45b5d137c3f42aecc6cd8e71d6">244</td><td class="n">84</td><td>05/12 14:39:52</td><td class="team">[IFB] Andressa Rocha <span class="u">[superiorext3]</span></td><td></td><td><b>C</b></td><td>PY</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorext4" data-region=""><td class="place" title="def59dfb0cdb5293ad160780aef8365a">245</td><td class="n">85</td><td>05/12 14:40:35</td><td class="team">[CEUB] Maria rita verçosa gramosa <span class="u">[superiorext4]</span></td><td></td><td><b>B</b></td><td>CPP</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="superiorext4" data-region=""><td class="place" title="c08f43fefb0430ba90c395c11aac91ca">246</td><td class="n">86</td><td>05/12 14:41:21</td><td class="team">[CEUB] Maria rita verçosa gramosa <span class="u">[superiorext4]</span></td><td></td><td><b>B</b></td><td>CPP</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="ensinom17" data-region=""><td class="place" title="3490d70736103af4fda4b020b6755f7f">247</td><td class="n">87</td><td>05/12 14:42:29</td><td class="team">[CEMI 310/Santa Maria] Amanda Miranda Henriques <span class="u">[ensinom17]</span></td><td></td><td><b>B</b></td><td>PY</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="ensinom6" data-region=""><td class="place" title="c8590688a217f88c3d5133e3649524e3">248</td><td class="n">87</td><td>05/12 14:42:30</td><td class="team">[IFB-CCEI] Vitória Vieira de Oliveira <span class="u">[ensinom6]</span></td><td></td><td><b>C</b></td><td>C</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="ensinom20" data-region=""><td class="place" title="a004fae25157ed1c002909e17e60cca7">249</td><td class="n">87</td><td>05/12 14:42:57</td><td class="team">[IFB-CCEI] Winne Lemes Barcellos <span class="u">[ensinom20]</span></td><td></td><td><b>C</b></td><td>C</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="ensinom19" data-region=""><td class="place" title="e32bb29b95633a7d09ef13b35ac4edec">250</td><td class="n">89</td><td>05/12 14:44:15</td><td class="team">[CEMI 310/Santa Maria] Clara Isabela Ferreira Novais <span class="u">[ensinom19]</span></td><td></td><td><b>E</b></td><td>PY</td><td class="v-rej">Compilation Error</td></tr>
+<tr data-login="ensinom19" data-region=""><td class="place" title="de3589ad3ecc88d6f2443c4d5f957ce1">251</td><td class="n">89</td><td>05/12 14:44:21</td><td class="team">[CEMI 310/Santa Maria] Clara Isabela Ferreira Novais <span class="u">[ensinom19]</span></td><td></td><td><b>E</b></td><td>PY</td><td class="v-rej">Runtime Error</td></tr>
+<tr data-login="ensinom19" data-region=""><td class="place" title="f921592945a4ada5694442a8396d37ee">252</td><td class="n">89</td><td>05/12 14:44:31</td><td class="team">[CEMI 310/Santa Maria] Clara Isabela Ferreira Novais <span class="u">[ensinom19]</span></td><td></td><td><b>E</b></td><td>PY</td><td class="v-rej">Runtime Error</td></tr>
+<tr data-login="superiorin35" data-region=""><td class="place" title="a0663a01c7a1c747cdf0a1142d396478">253</td><td class="n">91</td><td>05/12 14:46:12</td><td class="team">[UnB] Ana Joyce Guedes Amorim da Silva <span class="u">[superiorin35]</span></td><td></td><td><b>E</b></td><td>CPP</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="ensinom19" data-region=""><td class="place" title="411b03332af520f12b12bd4373ececdc">254</td><td class="n">91</td><td>05/12 14:46:30</td><td class="team">[CEMI 310/Santa Maria] Clara Isabela Ferreira Novais <span class="u">[ensinom19]</span></td><td></td><td><b>E</b></td><td>PY</td><td class="v-rej">Runtime Error</td></tr>
+<tr data-login="ensinom19" data-region=""><td class="place" title="878d4fecbada4a0d9fc5eb3eb00ad7f5">255</td><td class="n">92</td><td>05/12 14:47:13</td><td class="team">[CEMI 310/Santa Maria] Clara Isabela Ferreira Novais <span class="u">[ensinom19]</span></td><td></td><td><b>E</b></td><td>PY</td><td class="v-rej">Runtime Error</td></tr>
+<tr data-login="superiorext11" data-region=""><td class="place" title="2d23b341a9f90b34112168e803c82d30">256</td><td class="n">94</td><td>05/12 14:49:41</td><td class="team">[UFG] Juliana Silva Santos <span class="u">[superiorext11]</span></td><td></td><td><b>C</b></td><td>PY</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="ensinom19" data-region=""><td class="place" title="aba69237c3e233a071d06bd26aeff710">257</td><td class="n">94</td><td>05/12 14:49:57</td><td class="team">[CEMI 310/Santa Maria] Clara Isabela Ferreira Novais <span class="u">[ensinom19]</span></td><td></td><td><b>E</b></td><td>PY</td><td class="v-rej">Runtime Error</td></tr>
+<tr data-login="ensinom7" data-region=""><td class="place" title="7dc6212fdd7c5e32025de9208facdfb8">258</td><td class="n">95</td><td>05/12 14:50:55</td><td class="team">[Escola das Nações] Mirella Faur Capparelli de Vilhena <span class="u">[ensinom7]</span></td><td></td><td><b>D</b></td><td>PY</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="superiorin32" data-region=""><td class="place" title="3dc5efa241d19a31016de31a3f7844fb">259</td><td class="n">96</td><td>05/12 14:51:50</td><td class="team">[UnB] Helena Miranda Longo <span class="u">[superiorin32]</span></td><td></td><td><b>G</b></td><td>CPP</td><td class="v-rej">Time Limit Exceeded</td></tr>
+<tr data-login="superiorin39" data-region=""><td class="place" title="8e27d694793ba1bdda2589e5b9321dc6">260</td><td class="n">97</td><td>05/12 14:52:05</td><td class="team">[UnB] Talita Ribeiro Nascimento <span class="u">[superiorin39]</span></td><td></td><td><b>E</b></td><td>CPP</td><td class="v-rej">Compilation Error</td></tr>
+<tr data-login="superiorin4" data-region=""><td class="place" title="6dc54a26f1c0dbb1d8711e677682baf0">261</td><td class="n">97</td><td>05/12 14:52:47</td><td class="team">[UnB] Gabrielly Batista de Freitas <span class="u">[superiorin4]</span></td><td></td><td><b>D</b></td><td>CPP</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="superiorin15" data-region=""><td class="place" title="40a04cf8c688b5cda2e28c8e98c7d225">262</td><td class="n">99</td><td>05/12 14:54:29</td><td class="team">[UnB] Mylena Trindade de Mendonça <span class="u">[superiorin15]</span></td><td></td><td><b>E</b></td><td>CPP</td><td class="v-rej">Time Limit Exceeded</td></tr>
+<tr data-login="superiorin4" data-region=""><td class="place" title="e369eea90f511fa29ab23f3b69dfc79b">263</td><td class="n">99</td><td>05/12 14:54:51</td><td class="team">[UnB] Gabrielly Batista de Freitas <span class="u">[superiorin4]</span></td><td></td><td><b>D</b></td><td>CPP</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorin19" data-region=""><td class="place" title="81a820b38dc995a4f18eacdb223cf00a">264</td><td class="n">101</td><td>05/12 14:56:20</td><td class="team">[UnB] Leoyane Adiéfane S. De Almeida <span class="u">[superiorin19]</span></td><td></td><td><b>B</b></td><td>C</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorext11" data-region=""><td class="place" title="27a2edae263b060dc4e8efc9aec69d62">265</td><td class="n">101</td><td>05/12 14:56:31</td><td class="team">[UFG] Juliana Silva Santos <span class="u">[superiorext11]</span></td><td></td><td><b>C</b></td><td>PY</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="ensinom7" data-region=""><td class="place" title="3a1a29d81e23bde9671a3a7ec7ecddc4">266</td><td class="n">102</td><td>05/12 14:57:37</td><td class="team">[Escola das Nações] Mirella Faur Capparelli de Vilhena <span class="u">[ensinom7]</span></td><td></td><td><b>D</b></td><td>PY</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="superiorin5" data-region=""><td class="place" title="3ae8e85262f00f84f8371878bc9131ce">267</td><td class="n">102</td><td>05/12 14:57:45</td><td class="team">[UnB] Ana Luiza Campos Coelho <span class="u">[superiorin5]</span></td><td></td><td><b>G</b></td><td>CPP</td><td class="v-rej">Time Limit Exceeded</td></tr>
+<tr data-login="superiorin15" data-region=""><td class="place" title="663ea8d37c7bea282202580aceb24e88">268</td><td class="n">103</td><td>05/12 14:58:47</td><td class="team">[UnB] Mylena Trindade de Mendonça <span class="u">[superiorin15]</span></td><td></td><td><b>E</b></td><td>CPP</td><td class="v-rej">Time Limit Exceeded</td></tr>
+<tr data-login="superiorin32" data-region=""><td class="place" title="82318780cfe36b52a48801e9f9c002ce">269</td><td class="n">103</td><td>05/12 14:58:52</td><td class="team">[UnB] Helena Miranda Longo <span class="u">[superiorin32]</span></td><td></td><td><b>G</b></td><td>CPP</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="superiorext9" data-region=""><td class="place" title="32db6366b5aefdd45b2cd875edac9f65">270</td><td class="n">104</td><td>05/12 14:59:01</td><td class="team">[UFG] Raphaelle Silva de Oliveira <span class="u">[superiorext9]</span></td><td></td><td><b>E</b></td><td>CPP</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorext3" data-region=""><td class="place" title="6863a2957515d8d04b5485280f080121">271</td><td class="n">104</td><td>05/12 14:59:06</td><td class="team">[IFB] Andressa Rocha <span class="u">[superiorext3]</span></td><td></td><td><b>E</b></td><td>PY</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="superiorin1" data-region=""><td class="place" title="605daa17cf0284ce4bf83d613b59a523">272</td><td class="n">104</td><td>05/12 14:59:51</td><td class="team">[UnB] Thaís Gabriely Rocha Xavier <span class="u">[superiorin1]</span></td><td></td><td><b>E</b></td><td>C</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="superiorin34" data-region=""><td class="place" title="43476972f91db9cbf0ab7a08ce3d5565">273</td><td class="n">104</td><td>05/12 14:59:57</td><td class="team">[UnB] Isadora Alves de Carvalho <span class="u">[superiorin34]</span></td><td></td><td><b>D</b></td><td>CPP</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="superiorin39" data-region=""><td class="place" title="6686228c97a8100a3edf908df166dc51">274</td><td class="n">105</td><td>05/12 15:00:37</td><td class="team">[UnB] Talita Ribeiro Nascimento <span class="u">[superiorin39]</span></td><td></td><td><b>E</b></td><td>PY</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="ensinom4" data-region=""><td class="place" title="49c33903723ed105144932b363aa6e17">275</td><td class="n">105</td><td>05/12 15:00:41</td><td class="team">[CEM417/Santa Maria] Lara Isabelle Araújo Matos <span class="u">[ensinom4]</span></td><td></td><td><b>E</b></td><td>PY</td><td class="v-rej">Runtime Error</td></tr>
+<tr data-login="superiorin39" data-region=""><td class="place" title="2a019cfc66c3dda27c456042cdf8e9b5">276</td><td class="n">106</td><td>05/12 15:01:55</td><td class="team">[UnB] Talita Ribeiro Nascimento <span class="u">[superiorin39]</span></td><td></td><td><b>E</b></td><td>PY</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="superiorin2" data-region=""><td class="place" title="ee2bbb158977cf757c70531c76bebfe1">277</td><td class="n">107</td><td>05/12 15:02:12</td><td class="team">[UnB] Andressa Vitória Gomes de Melo <span class="u">[superiorin2]</span></td><td></td><td><b>C</b></td><td>CPP</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="superiorext3" data-region=""><td class="place" title="68c44c69af7de042506f45fbaeead045">278</td><td class="n">108</td><td>05/12 15:03:16</td><td class="team">[IFB] Andressa Rocha <span class="u">[superiorext3]</span></td><td></td><td><b>E</b></td><td>PY</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="superiorin40" data-region=""><td class="place" title="f8021eba227cbe7a72ff2699163a4cb2">279</td><td class="n">109</td><td>05/12 15:04:27</td><td class="team">[UnB] Valquíria dos Santos Machado <span class="u">[superiorin40]</span></td><td></td><td><b>E</b></td><td>C</td><td class="v-rej">Compilation Error</td></tr>
+<tr data-login="superiorin40" data-region=""><td class="place" title="cd125d140894ea810b055f6ce871c989">280</td><td class="n">110</td><td>05/12 15:05:29</td><td class="team">[UnB] Valquíria dos Santos Machado <span class="u">[superiorin40]</span></td><td></td><td><b>E</b></td><td>C</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="superiorin34" data-region=""><td class="place" title="f3f8794e4079c841057549bdb2f69115">281</td><td class="n">110</td><td>05/12 15:05:45</td><td class="team">[UnB] Isadora Alves de Carvalho <span class="u">[superiorin34]</span></td><td></td><td><b>D</b></td><td>CPP</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="superiorin38" data-region=""><td class="place" title="ee77e8b2aa6128c035272f89ab45551b">282</td><td class="n">111</td><td>05/12 15:06:03</td><td class="team">[UnB] Nyvea Paulla Tavares Monteiro <span class="u">[superiorin38]</span></td><td></td><td><b>E</b></td><td>C</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="superiorin4" data-region=""><td class="place" title="8c0f497a56e5e78a2a063398d252a49f">283</td><td class="n">111</td><td>05/12 15:06:58</td><td class="team">[UnB] Gabrielly Batista de Freitas <span class="u">[superiorin4]</span></td><td></td><td><b>E</b></td><td>CPP</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorext3" data-region=""><td class="place" title="4e1ed12883ce511f45a2a2899f00320e">284</td><td class="n">112</td><td>05/12 15:07:43</td><td class="team">[IFB] Andressa Rocha <span class="u">[superiorext3]</span></td><td></td><td><b>E</b></td><td>PY</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="superiorin28" data-region=""><td class="place" title="82e5b6a25f0e5cbb3f7928ae7b345dd4">285</td><td class="n">112</td><td>05/12 15:07:58</td><td class="team">[UnB] Cecília Muniz dos Santos <span class="u">[superiorin28]</span></td><td></td><td><b>D</b></td><td>CPP</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="ensinom7" data-region=""><td class="place" title="49a906aed104b100e80532aeee29a714">286</td><td class="n">113</td><td>05/12 15:08:58</td><td class="team">[Escola das Nações] Mirella Faur Capparelli de Vilhena <span class="u">[ensinom7]</span></td><td></td><td><b>D</b></td><td>PY</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="superiorin40" data-region=""><td class="place" title="8798c836157ba685f73942b62b033f2e">287</td><td class="n">114</td><td>05/12 15:09:00</td><td class="team">[UnB] Valquíria dos Santos Machado <span class="u">[superiorin40]</span></td><td></td><td><b>E</b></td><td>C</td><td class="v-rej">Time Limit Exceeded</td></tr>
+<tr data-login="ensinom17" data-region=""><td class="place" title="e6f8cbc68dfd623f7239e454d6e12269">288</td><td class="n">115</td><td>05/12 15:10:17</td><td class="team">[CEMI 310/Santa Maria] Amanda Miranda Henriques <span class="u">[ensinom17]</span></td><td></td><td><b>C</b></td><td>PY</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorin32" data-region=""><td class="place" title="a0b4a78cc6ea8cf03a7ff5bcbd6f360e">289</td><td class="n">115</td><td>05/12 15:10:28</td><td class="team">[UnB] Helena Miranda Longo <span class="u">[superiorin32]</span></td><td></td><td><b>F</b></td><td>CPP</td><td class="v-rej">Time Limit Exceeded</td></tr>
+<tr data-login="ensinom5" data-region=""><td class="place" title="270e8fc46524e78f8d8573b4639b629a">290</td><td class="n">115</td><td>05/12 15:10:35</td><td class="team">[CEM01/Paranoá] Alexia Caldeira Alves do Nascimento <span class="u">[ensinom5]</span></td><td></td><td><b>C</b></td><td>PY</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="ensinom7" data-region=""><td class="place" title="a35f7e8b2cfa5f614b7c8314b13fb9c5">291</td><td class="n">115</td><td>05/12 15:10:52</td><td class="team">[Escola das Nações] Mirella Faur Capparelli de Vilhena <span class="u">[ensinom7]</span></td><td></td><td><b>D</b></td><td>PY</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorin39" data-region=""><td class="place" title="cb53033f114cb9caa3d05febb2c83d88">292</td><td class="n">115</td><td>05/12 15:10:58</td><td class="team">[UnB] Talita Ribeiro Nascimento <span class="u">[superiorin39]</span></td><td></td><td><b>F</b></td><td>PY</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="superiorin39" data-region=""><td class="place" title="c6a065b3f35a9beadb2ca41aed959884">293</td><td class="n">116</td><td>05/12 15:11:51</td><td class="team">[UnB] Talita Ribeiro Nascimento <span class="u">[superiorin39]</span></td><td></td><td><b>F</b></td><td>PY</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="superiorin8" data-region=""><td class="place" title="dc70397c01bff3a5731ce21e425a2da2">294</td><td class="n">117</td><td>05/12 15:12:15</td><td class="team">[UnB] Cibelly Lourenço Ferreira <span class="u">[superiorin8]</span></td><td></td><td><b>E</b></td><td>CPP</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="superiorin23" data-region=""><td class="place" title="42d760b2bad5ffb9a481fc4fab107f92">295</td><td class="n">117</td><td>05/12 15:12:36</td><td class="team">[UnB] Ananda de Castro Feitosa <span class="u">[superiorin23]</span></td><td></td><td><b>E</b></td><td>CPP</td><td class="v-rej">Time Limit Exceeded</td></tr>
+<tr data-login="superiorin15" data-region=""><td class="place" title="7af10211e44650c5a437099fc72ee7e3">296</td><td class="n">117</td><td>05/12 15:12:49</td><td class="team">[UnB] Mylena Trindade de Mendonça <span class="u">[superiorin15]</span></td><td></td><td><b>D</b></td><td>CPP</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="superiorext9" data-region=""><td class="place" title="c39b4b35de0b6ac286cdc8748926a1c8">297</td><td class="n">118</td><td>05/12 15:13:39</td><td class="team">[UFG] Raphaelle Silva de Oliveira <span class="u">[superiorext9]</span></td><td></td><td><b>C</b></td><td>CPP</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="superiorext10" data-region=""><td class="place" title="086975e59b74c6aa5dc3a26cf2f1bb86">298</td><td class="n">119</td><td>05/12 15:14:40</td><td class="team">[UFG] Emilly Ranny Dias Silva <span class="u">[superiorext10]</span></td><td></td><td><b>C</b></td><td>CPP</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="superiorext3" data-region=""><td class="place" title="8a1255b91aeba402eb9906da687495f1">299</td><td class="n">119</td><td>05/12 15:14:56</td><td class="team">[IFB] Andressa Rocha <span class="u">[superiorext3]</span></td><td></td><td><b>E</b></td><td>PY</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="ensinom19" data-region=""><td class="place" title="01196471948ee4fac1346d44749516cd">300</td><td class="n">122</td><td>05/12 15:17:09</td><td class="team">[CEMI 310/Santa Maria] Clara Isabela Ferreira Novais <span class="u">[ensinom19]</span></td><td></td><td><b>E</b></td><td>PY</td><td class="v-rej">Runtime Error</td></tr>
+<tr data-login="superiorin19" data-region=""><td class="place" title="64266e61bdadb3f663070a7d90f4398f">301</td><td class="n">123</td><td>05/12 15:18:03</td><td class="team">[UnB] Leoyane Adiéfane S. De Almeida <span class="u">[superiorin19]</span></td><td></td><td><b>D</b></td><td>C</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="superiorin38" data-region=""><td class="place" title="084c934444b436c44163ee45cd00a3bf">302</td><td class="n">124</td><td>05/12 15:19:00</td><td class="team">[UnB] Nyvea Paulla Tavares Monteiro <span class="u">[superiorin38]</span></td><td></td><td><b>E</b></td><td>C</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="superiorin8" data-region=""><td class="place" title="47e10576d109ee30f40e8d497229ea36">303</td><td class="n">125</td><td>05/12 15:20:09</td><td class="team">[UnB] Cibelly Lourenço Ferreira <span class="u">[superiorin8]</span></td><td></td><td><b>E</b></td><td>CPP</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorin39" data-region=""><td class="place" title="0e1a20f12385f9c5e8eb133f5ceefb71">304</td><td class="n">125</td><td>05/12 15:20:19</td><td class="team">[UnB] Talita Ribeiro Nascimento <span class="u">[superiorin39]</span></td><td></td><td><b>D</b></td><td>PY</td><td class="v-rej">Compilation Error</td></tr>
+<tr data-login="superiorin1" data-region=""><td class="place" title="6ae5d96e5c9dcac6ebd39def0f73353c">305</td><td class="n">126</td><td>05/12 15:21:07</td><td class="team">[UnB] Thaís Gabriely Rocha Xavier <span class="u">[superiorin1]</span></td><td></td><td><b>E</b></td><td>C</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="superiorin39" data-region=""><td class="place" title="608128bde5173d9fec885fa731e434b5">306</td><td class="n">126</td><td>05/12 15:21:07</td><td class="team">[UnB] Talita Ribeiro Nascimento <span class="u">[superiorin39]</span></td><td></td><td><b>D</b></td><td>PY</td><td class="v-rej">Runtime Error</td></tr>
+<tr data-login="superiorin10" data-region=""><td class="place" title="8688664012fd70439e801978b7049698">307</td><td class="n">126</td><td>05/12 15:21:21</td><td class="team">[UnB] Letícia da Silva Pereira <span class="u">[superiorin10]</span></td><td></td><td><b>D</b></td><td>CPP</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorext4" data-region=""><td class="place" title="814e0ae122ed32b4ee0230506d3d7ea6">308</td><td class="n">126</td><td>05/12 15:21:49</td><td class="team">[CEUB] Maria rita verçosa gramosa <span class="u">[superiorext4]</span></td><td></td><td><b>C</b></td><td>C</td><td class="v-rej">Compilation Error</td></tr>
+<tr data-login="ensinom19" data-region=""><td class="place" title="5ab80955d0e19c175bd53bf19e7d425d">309</td><td class="n">127</td><td>05/12 15:22:43</td><td class="team">[CEMI 310/Santa Maria] Clara Isabela Ferreira Novais <span class="u">[ensinom19]</span></td><td></td><td><b>E</b></td><td>PY</td><td class="v-rej">Runtime Error</td></tr>
+<tr data-login="ensinom19" data-region=""><td class="place" title="3c6fa8edb295c270897a921b5e281595">310</td><td class="n">128</td><td>05/12 15:23:08</td><td class="team">[CEMI 310/Santa Maria] Clara Isabela Ferreira Novais <span class="u">[ensinom19]</span></td><td></td><td><b>E</b></td><td>PY</td><td class="v-rej">Runtime Error</td></tr>
+<tr data-login="ensinom4" data-region=""><td class="place" title="deed7bae93d2b72aa79ef35060266003">311</td><td class="n">128</td><td>05/12 15:23:20</td><td class="team">[CEM417/Santa Maria] Lara Isabelle Araújo Matos <span class="u">[ensinom4]</span></td><td></td><td><b>E</b></td><td>PY</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="ensinom19" data-region=""><td class="place" title="eadb00e18a7e415df8d629ce49a82c9b">312</td><td class="n">128</td><td>05/12 15:23:55</td><td class="team">[CEMI 310/Santa Maria] Clara Isabela Ferreira Novais <span class="u">[ensinom19]</span></td><td></td><td><b>E</b></td><td>PY</td><td class="v-rej">Runtime Error</td></tr>
+<tr data-login="superiorext4" data-region=""><td class="place" title="bef32af4d669af240650ab8eec15ebd3">313</td><td class="n">130</td><td>05/12 15:25:23</td><td class="team">[CEUB] Maria rita verçosa gramosa <span class="u">[superiorext4]</span></td><td></td><td><b>C</b></td><td>C</td><td class="v-rej">Compilation Error</td></tr>
+<tr data-login="superiorext10" data-region=""><td class="place" title="f2ae5cdb86436a2ffe14b3bda29fe33e">314</td><td class="n">130</td><td>05/12 15:25:57</td><td class="team">[UFG] Emilly Ranny Dias Silva <span class="u">[superiorext10]</span></td><td></td><td><b>D</b></td><td>CPP</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="superiorin1" data-region=""><td class="place" title="d397a3e98fbc25a9c9f4629f7aaa5748">315</td><td class="n">131</td><td>05/12 15:26:03</td><td class="team">[UnB] Thaís Gabriely Rocha Xavier <span class="u">[superiorin1]</span></td><td></td><td><b>E</b></td><td>C</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorin43" data-region=""><td class="place" title="3ede8c9f224f74db75e8b8a1a24636cb">316</td><td class="n">131</td><td>05/12 15:26:11</td><td class="team">[] Geórgia Dourado Pinto Franca <span class="u">[superiorin43]</span></td><td></td><td><b>F</b></td><td>CPP</td><td class="v-rej">Time Limit Exceeded</td></tr>
+<tr data-login="superiorin39" data-region=""><td class="place" title="aff6b148a597118ae57d6c69c20cceb8">317</td><td class="n">133</td><td>05/12 15:28:49</td><td class="team">[UnB] Talita Ribeiro Nascimento <span class="u">[superiorin39]</span></td><td></td><td><b>D</b></td><td>PY</td><td class="v-rej">Compilation Error</td></tr>
+<tr data-login="superiorin36" data-region=""><td class="place" title="1fee1c796fc65414bf6181b5c41fd1c9">318</td><td class="n">134</td><td>05/12 15:29:29</td><td class="team">[UnB] Ana Luísa de Souza Paraguassu <span class="u">[superiorin36]</span></td><td></td><td><b>G</b></td><td>CPP</td><td class="v-rej">Time Limit Exceeded</td></tr>
+<tr data-login="ensinom19" data-region=""><td class="place" title="76f47b8c8fa95069005def2fe970c82b">319</td><td class="n">134</td><td>05/12 15:29:30</td><td class="team">[CEMI 310/Santa Maria] Clara Isabela Ferreira Novais <span class="u">[ensinom19]</span></td><td></td><td><b>E</b></td><td>PY</td><td class="v-rej">Runtime Error</td></tr>
+<tr data-login="ensinom19" data-region=""><td class="place" title="254af8720788fe93451ec1310ccaeb3e">320</td><td class="n">134</td><td>05/12 15:29:34</td><td class="team">[CEMI 310/Santa Maria] Clara Isabela Ferreira Novais <span class="u">[ensinom19]</span></td><td></td><td><b>E</b></td><td>PY</td><td class="v-rej">Runtime Error</td></tr>
+<tr data-login="ensinom19" data-region=""><td class="place" title="62cefff262ba702ed20dcab11a3b8f65">321</td><td class="n">134</td><td>05/12 15:29:39</td><td class="team">[CEMI 310/Santa Maria] Clara Isabela Ferreira Novais <span class="u">[ensinom19]</span></td><td></td><td><b>E</b></td><td>PY</td><td class="v-rej">Runtime Error</td></tr>
+<tr data-login="ensinom19" data-region=""><td class="place" title="7061b525d5fdb4b05ae88652348f02a9">322</td><td class="n">134</td><td>05/12 15:29:44</td><td class="team">[CEMI 310/Santa Maria] Clara Isabela Ferreira Novais <span class="u">[ensinom19]</span></td><td></td><td><b>E</b></td><td>PY</td><td class="v-rej">Runtime Error</td></tr>
+<tr data-login="superiorin43" data-region=""><td class="place" title="a8498d4d42427475e3ab1acae56b9dcf">323</td><td class="n">134</td><td>05/12 15:29:56</td><td class="team">[] Geórgia Dourado Pinto Franca <span class="u">[superiorin43]</span></td><td></td><td><b>F</b></td><td>CPP</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="superiorin35" data-region=""><td class="place" title="273b0f9579910e4a2fe96f2f2548eb11">324</td><td class="n">136</td><td>05/12 15:31:00</td><td class="team">[UnB] Ana Joyce Guedes Amorim da Silva <span class="u">[superiorin35]</span></td><td></td><td><b>E</b></td><td>CPP</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorext9" data-region=""><td class="place" title="cacf5de6c1b578e409959a2df0247673">325</td><td class="n">136</td><td>05/12 15:31:11</td><td class="team">[UFG] Raphaelle Silva de Oliveira <span class="u">[superiorext9]</span></td><td></td><td><b>C</b></td><td>CPP</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="superiorin39" data-region=""><td class="place" title="9c52fa3a5c5625a21a59b64a209ef99f">326</td><td class="n">136</td><td>05/12 15:31:15</td><td class="team">[UnB] Talita Ribeiro Nascimento <span class="u">[superiorin39]</span></td><td></td><td><b>D</b></td><td>PY</td><td class="v-rej">Compilation Error</td></tr>
+<tr data-login="ensinom19" data-region=""><td class="place" title="af41890d9892d103f2919f8fb382f871">327</td><td class="n">136</td><td>05/12 15:31:32</td><td class="team">[CEMI 310/Santa Maria] Clara Isabela Ferreira Novais <span class="u">[ensinom19]</span></td><td></td><td><b>E</b></td><td>PY</td><td class="v-rej">Runtime Error</td></tr>
+<tr data-login="superiorin34" data-region=""><td class="place" title="8ab08c8f637123d6dbf695a59ea6049b">328</td><td class="n">136</td><td>05/12 15:31:45</td><td class="team">[UnB] Isadora Alves de Carvalho <span class="u">[superiorin34]</span></td><td></td><td><b>D</b></td><td>CPP</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="superiorin34" data-region=""><td class="place" title="6864ba0e7a89fb82a55c42e803b08cb6">329</td><td class="n">137</td><td>05/12 15:32:45</td><td class="team">[UnB] Isadora Alves de Carvalho <span class="u">[superiorin34]</span></td><td></td><td><b>D</b></td><td>CPP</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="superiorin39" data-region=""><td class="place" title="bac28fe96ead8fcecc3ae297595b4596">330</td><td class="n">138</td><td>05/12 15:33:07</td><td class="team">[UnB] Talita Ribeiro Nascimento <span class="u">[superiorin39]</span></td><td></td><td><b>D</b></td><td>PY</td><td class="v-rej">Compilation Error</td></tr>
+<tr data-login="superiorin38" data-region=""><td class="place" title="b7143c151ddad7b0e3ded4814174144e">331</td><td class="n">138</td><td>05/12 15:33:23</td><td class="team">[UnB] Nyvea Paulla Tavares Monteiro <span class="u">[superiorin38]</span></td><td></td><td><b>E</b></td><td>C</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorin34" data-region=""><td class="place" title="b37d675543e0a8c820a6a33e6bbd1694">332</td><td class="n">138</td><td>05/12 15:33:27</td><td class="team">[UnB] Isadora Alves de Carvalho <span class="u">[superiorin34]</span></td><td></td><td><b>D</b></td><td>CPP</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="superiorext9" data-region=""><td class="place" title="a4878f236c0cd37ce2b911ca9d11852a">333</td><td class="n">138</td><td>05/12 15:33:46</td><td class="team">[UFG] Raphaelle Silva de Oliveira <span class="u">[superiorext9]</span></td><td></td><td><b>C</b></td><td>CPP</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="superiorin15" data-region=""><td class="place" title="9206aed6c704a08d255864738521f45e">334</td><td class="n">138</td><td>05/12 15:33:56</td><td class="team">[UnB] Mylena Trindade de Mendonça <span class="u">[superiorin15]</span></td><td></td><td><b>D</b></td><td>CPP</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="superiorin39" data-region=""><td class="place" title="1e8a50efe32c4ad5250ef12b89f7b95a">335</td><td class="n">139</td><td>05/12 15:34:55</td><td class="team">[UnB] Talita Ribeiro Nascimento <span class="u">[superiorin39]</span></td><td></td><td><b>D</b></td><td>PY</td><td class="v-rej">Compilation Error</td></tr>
+<tr data-login="superiorext9" data-region=""><td class="place" title="58181c9721142a701a7d36db29b9e808">336</td><td class="n">140</td><td>05/12 15:35:27</td><td class="team">[UFG] Raphaelle Silva de Oliveira <span class="u">[superiorext9]</span></td><td></td><td><b>C</b></td><td>CPP</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="superiorin39" data-region=""><td class="place" title="2d501a098d52b35d96dedadd637f24a3">337</td><td class="n">140</td><td>05/12 15:35:30</td><td class="team">[UnB] Talita Ribeiro Nascimento <span class="u">[superiorin39]</span></td><td></td><td><b>D</b></td><td>PY</td><td class="v-rej">Compilation Error</td></tr>
+<tr data-login="superiorin34" data-region=""><td class="place" title="4c60500643863803e0f5de2e1f83aa48">338</td><td class="n">140</td><td>05/12 15:35:51</td><td class="team">[UnB] Isadora Alves de Carvalho <span class="u">[superiorin34]</span></td><td></td><td><b>D</b></td><td>CPP</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="superiorin39" data-region=""><td class="place" title="59dcb77f9fb2af7bb6a26b12b5b6ae54">339</td><td class="n">141</td><td>05/12 15:36:34</td><td class="team">[UnB] Talita Ribeiro Nascimento <span class="u">[superiorin39]</span></td><td></td><td><b>D</b></td><td>PY</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="ensinom19" data-region=""><td class="place" title="81ac6c5a2d7cf2789a4350350c88596b">340</td><td class="n">141</td><td>05/12 15:36:50</td><td class="team">[CEMI 310/Santa Maria] Clara Isabela Ferreira Novais <span class="u">[ensinom19]</span></td><td></td><td><b>E</b></td><td>PY</td><td class="v-rej">Runtime Error</td></tr>
+<tr data-login="ensinom6" data-region=""><td class="place" title="5aee4c2e4d4c3c5765331798fe1a8aa2">341</td><td class="n">141</td><td>05/12 15:36:56</td><td class="team">[IFB-CCEI] Vitória Vieira de Oliveira <span class="u">[ensinom6]</span></td><td></td><td><b>F</b></td><td>C</td><td class="v-rej">Runtime Error</td></tr>
+<tr data-login="superiorext9" data-region=""><td class="place" title="54daa7af2cb0ba8453c7caf64f636119">342</td><td class="n">142</td><td>05/12 15:37:13</td><td class="team">[UFG] Raphaelle Silva de Oliveira <span class="u">[superiorext9]</span></td><td></td><td><b>C</b></td><td>CPP</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="superiorin39" data-region=""><td class="place" title="f9df70190c91bba1b6bb03e783b3f4c8">343</td><td class="n">142</td><td>05/12 15:37:49</td><td class="team">[UnB] Talita Ribeiro Nascimento <span class="u">[superiorin39]</span></td><td></td><td><b>D</b></td><td>PY</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="superiorin32" data-region=""><td class="place" title="83afdbbe38e83d457db961ae6fcfe272">344</td><td class="n">143</td><td>05/12 15:38:25</td><td class="team">[UnB] Helena Miranda Longo <span class="u">[superiorin32]</span></td><td></td><td><b>F</b></td><td>CPP</td><td class="v-rej">Time Limit Exceeded</td></tr>
+<tr data-login="ensinom6" data-region=""><td class="place" title="e87cda688da7e1679f4a81c77b71f541">345</td><td class="n">146</td><td>05/12 15:41:32</td><td class="team">[IFB-CCEI] Vitória Vieira de Oliveira <span class="u">[ensinom6]</span></td><td></td><td><b>F</b></td><td>C</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="superiorext9" data-region=""><td class="place" title="f4c21e856d70bdf9f7808005d7c624ed">346</td><td class="n">146</td><td>05/12 15:41:43</td><td class="team">[UFG] Raphaelle Silva de Oliveira <span class="u">[superiorext9]</span></td><td></td><td><b>C</b></td><td>CPP</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="superiorext9" data-region=""><td class="place" title="26ad8566d3d9f58e5a86ffc22b50ed3c">347</td><td class="n">148</td><td>05/12 15:43:32</td><td class="team">[UFG] Raphaelle Silva de Oliveira <span class="u">[superiorext9]</span></td><td></td><td><b>C</b></td><td>CPP</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="superiorext4" data-region=""><td class="place" title="f3c1cd83b0485990a652e5fa5c64fa9f">348</td><td class="n">151</td><td>05/12 15:46:20</td><td class="team">[CEUB] Maria rita verçosa gramosa <span class="u">[superiorext4]</span></td><td></td><td><b>C</b></td><td>CPP</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="superiorin28" data-region=""><td class="place" title="16cc8e79b700d5731f014cf42f04521a">349</td><td class="n">151</td><td>05/12 15:46:48</td><td class="team">[UnB] Cecília Muniz dos Santos <span class="u">[superiorin28]</span></td><td></td><td><b>E</b></td><td>CPP</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="superiorext4" data-region=""><td class="place" title="6c35e3791322c91e3929c620a49c31bf">350</td><td class="n">152</td><td>05/12 15:47:06</td><td class="team">[CEUB] Maria rita verçosa gramosa <span class="u">[superiorext4]</span></td><td></td><td><b>C</b></td><td>CPP</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="superiorin40" data-region=""><td class="place" title="bb0e54db05dff81d2783d35d8283d89e">351</td><td class="n">152</td><td>05/12 15:47:18</td><td class="team">[UnB] Valquíria dos Santos Machado <span class="u">[superiorin40]</span></td><td></td><td><b>E</b></td><td>C</td><td class="v-rej">Time Limit Exceeded</td></tr>
+<tr data-login="superiorin15" data-region=""><td class="place" title="799846dfc39560a3a1eb8069e85ed348">352</td><td class="n">154</td><td>05/12 15:49:07</td><td class="team">[UnB] Mylena Trindade de Mendonça <span class="u">[superiorin15]</span></td><td></td><td><b>D</b></td><td>CPP</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="superiorin36" data-region=""><td class="place" title="223f1c9c397f6c7422d7a6007a0e4f59">353</td><td class="n">156</td><td>05/12 15:51:11</td><td class="team">[UnB] Ana Luísa de Souza Paraguassu <span class="u">[superiorin36]</span></td><td></td><td><b>H</b></td><td>CPP</td><td class="v-rej">Time Limit Exceeded</td></tr>
+<tr data-login="superiorin2" data-region=""><td class="place" title="76c2e5196a6bf89d4b78de41e1c16318">354</td><td class="n">156</td><td>05/12 15:51:57</td><td class="team">[UnB] Andressa Vitória Gomes de Melo <span class="u">[superiorin2]</span></td><td></td><td><b>C</b></td><td>CPP</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorext9" data-region=""><td class="place" title="da0132ad0a081764e0579c5f26f8d57f">355</td><td class="n">157</td><td>05/12 15:52:39</td><td class="team">[UFG] Raphaelle Silva de Oliveira <span class="u">[superiorext9]</span></td><td></td><td><b>C</b></td><td>CPP</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorin35" data-region=""><td class="place" title="398b0c87effb399dcf05677f572bde2b">356</td><td class="n">158</td><td>05/12 15:53:24</td><td class="team">[UnB] Ana Joyce Guedes Amorim da Silva <span class="u">[superiorin35]</span></td><td></td><td><b>D</b></td><td>CPP</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorext10" data-region=""><td class="place" title="efb8ee2896180b4571875642138670b1">357</td><td class="n">158</td><td>05/12 15:53:29</td><td class="team">[UFG] Emilly Ranny Dias Silva <span class="u">[superiorext10]</span></td><td></td><td><b>C</b></td><td>CPP</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="superiorin23" data-region=""><td class="place" title="17f34c6457607a61d88ba032eb5f285a">358</td><td class="n">160</td><td>05/12 15:55:10</td><td class="team">[UnB] Ananda de Castro Feitosa <span class="u">[superiorin23]</span></td><td></td><td><b>C</b></td><td>CPP</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorin40" data-region=""><td class="place" title="7dd3d6021452b595b3278a7233d1c8f5">359</td><td class="n">160</td><td>05/12 15:55:29</td><td class="team">[UnB] Valquíria dos Santos Machado <span class="u">[superiorin40]</span></td><td></td><td><b>E</b></td><td>C</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorext3" data-region=""><td class="place" title="83d239990c7528fad7a31d6cc85b9987">360</td><td class="n">161</td><td>05/12 15:56:22</td><td class="team">[IFB] Andressa Rocha <span class="u">[superiorext3]</span></td><td></td><td><b>E</b></td><td>PY</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="superiorin19" data-region=""><td class="place" title="fa45319398afde39aa142bb86259734d">361</td><td class="n">162</td><td>05/12 15:57:24</td><td class="team">[UnB] Leoyane Adiéfane S. De Almeida <span class="u">[superiorin19]</span></td><td></td><td><b>C</b></td><td>C</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="superiorin36" data-region=""><td class="place" title="2626fd42d85d3b34e5213f1ae6ddf47f">362</td><td class="n">162</td><td>05/12 15:57:38</td><td class="team">[UnB] Ana Luísa de Souza Paraguassu <span class="u">[superiorin36]</span></td><td></td><td><b>G</b></td><td>CPP</td><td class="v-rej">Compilation Error</td></tr>
+<tr data-login="superiorin39" data-region=""><td class="place" title="eab486eeb60886e2924bb7cd9a264861">363</td><td class="n">163</td><td>05/12 15:58:49</td><td class="team">[UnB] Talita Ribeiro Nascimento <span class="u">[superiorin39]</span></td><td></td><td><b>F</b></td><td>PY</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="superiorin30" data-region=""><td class="place" title="b5d6bba889599aafce958045f151813f">364</td><td class="n">164</td><td>05/12 15:59:34</td><td class="team">[UnB] Héllen Clícia Barros Rêgo <span class="u">[superiorin30]</span></td><td></td><td><b>E</b></td><td>C</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="superiorin36" data-region=""><td class="place" title="8d03737ab16a5da1c7a0f8ad022d7f14">365</td><td class="n">164</td><td>05/12 15:59:45</td><td class="team">[UnB] Ana Luísa de Souza Paraguassu <span class="u">[superiorin36]</span></td><td></td><td><b>G</b></td><td>CPP</td><td class="v-rej">Time Limit Exceeded</td></tr>
+<tr data-login="superiorin28" data-region=""><td class="place" title="4531d8be099d540b549046e39aed2764">366</td><td class="n">168</td><td>05/12 16:03:24</td><td class="team">[UnB] Cecília Muniz dos Santos <span class="u">[superiorin28]</span></td><td></td><td><b>E</b></td><td>CPP</td><td class="v-rej">Time Limit Exceeded</td></tr>
+<tr data-login="ensinom21" data-region=""><td class="place" title="b268af769c0f912df10e7cd91b1f316f">367</td><td class="n">168</td><td>05/12 16:03:49</td><td class="team">[IFB-CCEI] Sofia Dias Bastos <span class="u">[ensinom21]</span></td><td></td><td><b>C</b></td><td>C</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorin40" data-region=""><td class="place" title="8d7c39e809439c09d7c6d5bee9810038">368</td><td class="n">169</td><td>05/12 16:04:34</td><td class="team">[UnB] Valquíria dos Santos Machado <span class="u">[superiorin40]</span></td><td></td><td><b>F</b></td><td>C</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="superiorin19" data-region=""><td class="place" title="34a210eeae7e913c1ed02846966d7336">369</td><td class="n">171</td><td>05/12 16:06:54</td><td class="team">[UnB] Leoyane Adiéfane S. De Almeida <span class="u">[superiorin19]</span></td><td></td><td><b>C</b></td><td>C</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="superiorin15" data-region=""><td class="place" title="39e4d0941a755bbc8be130cb2259b2d4">370</td><td class="n">172</td><td>05/12 16:07:11</td><td class="team">[UnB] Mylena Trindade de Mendonça <span class="u">[superiorin15]</span></td><td></td><td><b>D</b></td><td>CPP</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorin39" data-region=""><td class="place" title="df93cae79ffe945bcd8fc16480707e28">371</td><td class="n">174</td><td>05/12 16:09:36</td><td class="team">[UnB] Talita Ribeiro Nascimento <span class="u">[superiorin39]</span></td><td></td><td><b>F</b></td><td>PY</td><td class="v-rej">Compilation Error</td></tr>
+<tr data-login="superiorin19" data-region=""><td class="place" title="f0bf548f7ed5458c3f0dffcc05494e26">372</td><td class="n">175</td><td>05/12 16:10:12</td><td class="team">[UnB] Leoyane Adiéfane S. De Almeida <span class="u">[superiorin19]</span></td><td></td><td><b>C</b></td><td>C</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="superiorin28" data-region=""><td class="place" title="d303095fdb187d12c2cdc93f1ac37c7a">373</td><td class="n">175</td><td>05/12 16:10:22</td><td class="team">[UnB] Cecília Muniz dos Santos <span class="u">[superiorin28]</span></td><td></td><td><b>E</b></td><td>CPP</td><td class="v-rej">Compilation Error</td></tr>
+<tr data-login="superiorin28" data-region=""><td class="place" title="4116bb8f696d4bb32b234c7d3fba687e">374</td><td class="n">176</td><td>05/12 16:11:23</td><td class="team">[UnB] Cecília Muniz dos Santos <span class="u">[superiorin28]</span></td><td></td><td><b>E</b></td><td>CPP</td><td class="v-rej">Compilation Error</td></tr>
+<tr data-login="superiorin23" data-region=""><td class="place" title="9a1692d292ce68cf943ca3e8bbdcc5b6">375</td><td class="n">176</td><td>05/12 16:11:32</td><td class="team">[UnB] Ananda de Castro Feitosa <span class="u">[superiorin23]</span></td><td></td><td><b>D</b></td><td>CPP</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="superiorin39" data-region=""><td class="place" title="6d0e113a3e36e461eaeb883926f789fd">376</td><td class="n">176</td><td>05/12 16:11:43</td><td class="team">[UnB] Talita Ribeiro Nascimento <span class="u">[superiorin39]</span></td><td></td><td><b>F</b></td><td>PY</td><td class="v-rej">Compilation Error</td></tr>
+<tr data-login="superiorin5" data-region=""><td class="place" title="70a7476092ecc8feb26062dfcd20fd7e">377</td><td class="n">177</td><td>05/12 16:12:05</td><td class="team">[UnB] Ana Luiza Campos Coelho <span class="u">[superiorin5]</span></td><td></td><td><b>G</b></td><td>CPP</td><td class="v-rej">Time Limit Exceeded</td></tr>
+<tr data-login="ensinom5" data-region=""><td class="place" title="208f541c579a0daebb3ca568f2a95d70">378</td><td class="n">177</td><td>05/12 16:12:19</td><td class="team">[CEM01/Paranoá] Alexia Caldeira Alves do Nascimento <span class="u">[ensinom5]</span></td><td></td><td><b>C</b></td><td>PY</td><td class="v-ac">Accepted</td></tr>
+<tr data-login="superiorin43" data-region=""><td class="place" title="edf3807b90930c2f7a0cfeeaff40f0d4">379</td><td class="n">177</td><td>05/12 16:12:41</td><td class="team">[] Geórgia Dourado Pinto Franca <span class="u">[superiorin43]</span></td><td></td><td><b>D</b></td><td>CPP</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="superiorin23" data-region=""><td class="place" title="2bf9adf0a8238caae568b09d2c85e212">380</td><td class="n">177</td><td>05/12 16:12:55</td><td class="team">[UnB] Ananda de Castro Feitosa <span class="u">[superiorin23]</span></td><td></td><td><b>D</b></td><td>CPP</td><td class="v-rej">Wrong Answer</td></tr>
+<tr data-login="superiorin28" data-region=""><td class="place" title="6ff1a411c3a455365ff18e349d153dcc">381</td><td class="n">178</td><td>05/12 16:13:40</td><td class="team">[UnB] Cecília Muniz dos Santos <span class="u">[superiorin28]</span></td><td></td><td><b>E</b></td><td>CPP</td><td class="v-rej">Compilation Error</td></tr>
+<tr data-login="superiorin39" data-region=""><td class="place" title="72bfeb75622068c9e2d90a45ded707b0">382</td><td class="n">179</td><td>05/12 16:14:32</td><td class="team">[UnB] Talita Ribeiro Nascimento <span class="u">[superiorin39]</span></td><td></td><td><b>F</b></td><td>PY</td><td class="v-rej">Compilation Error</td></tr>
+<tr data-login="superiorin30" data-region=""><td class="place" title="9a19d0aa8c1457f896585d04e7169c94">383</td><td class="n">179</td><td>05/12 16:14:46</td><td class="team">[UnB] Héllen Clícia Barros Rêgo <span class="u">[superiorin30]</span></td><td></td><td><b>E</b></td><td>C</td><td class="v-rej">Compilation Error</td></tr>
+</tbody></table></div>
+<script>var RTREE=[], RMEM={
+  "ensinom1": [],
+  "ensinom10": [],
+  "ensinom11": [],
+  "ensinom12": [],
+  "ensinom13": [],
+  "ensinom14": [],
+  "ensinom15": [],
+  "ensinom16": [],
+  "ensinom17": [],
+  "ensinom18": [],
+  "ensinom19": [],
+  "ensinom2": [],
+  "ensinom20": [],
+  "ensinom21": [],
+  "ensinom3": [],
+  "ensinom4": [],
+  "ensinom5": [],
+  "ensinom6": [],
+  "ensinom7": [],
+  "ensinom8": [],
+  "ensinom9": [],
+  "superiorext1": [],
+  "superiorext10": [],
+  "superiorext11": [],
+  "superiorext2": [],
+  "superiorext3": [],
+  "superiorext4": [],
+  "superiorext5": [],
+  "superiorext6": [],
+  "superiorext7": [],
+  "superiorext8": [],
+  "superiorext9": [],
+  "superiorin1": [],
+  "superiorin10": [],
+  "superiorin11": [],
+  "superiorin12": [],
+  "superiorin13": [],
+  "superiorin14": [],
+  "superiorin15": [],
+  "superiorin16": [],
+  "superiorin17": [],
+  "superiorin18": [],
+  "superiorin19": [],
+  "superiorin2": [],
+  "superiorin20": [],
+  "superiorin21": [],
+  "superiorin22": [],
+  "superiorin23": [],
+  "superiorin24": [],
+  "superiorin25": [],
+  "superiorin26": [],
+  "superiorin27": [],
+  "superiorin28": [],
+  "superiorin29": [],
+  "superiorin3": [],
+  "superiorin30": [],
+  "superiorin31": [],
+  "superiorin32": [],
+  "superiorin33": [],
+  "superiorin34": [],
+  "superiorin35": [],
+  "superiorin36": [],
+  "superiorin37": [],
+  "superiorin38": [],
+  "superiorin39": [],
+  "superiorin4": [],
+  "superiorin40": [],
+  "superiorin41": [],
+  "superiorin42": [],
+  "superiorin43": [],
+  "superiorin5": [],
+  "superiorin6": [],
+  "superiorin7": [],
+  "superiorin8": [],
+  "superiorin9": []
+};
+function treeFilterInit(tid, sid, apply){
+  var t=document.getElementById(tid), sel=document.getElementById(sid);
+  if(!t||!sel) return function(){ return true };
+  var RT=RTREE||[], RM=RMEM||{};
+  var extra={}, have={};
+  Array.prototype.forEach.call(t.tBodies[0].rows,function(r){
+    var v=r.getAttribute('data-region'); if(v) extra[v]=1; });
+  RT.forEach(function(x,i){
+    var pad=new Array((x.d||0)+1).join('  ');
+    var e=document.createElement('option'); e.value=String(i); e.textContent=pad+x.n; sel.add(e);
+    have[x.n.toLowerCase()]=1; });
+  Object.keys(extra).sort().forEach(function(n){ if(!have[n.toLowerCase()]){
+    var e=document.createElement('option'); e.value='x:'+n; e.textContent=n; sel.add(e); } });
+  function ok(r){
+    var g=sel.value; if(!g) return true;
+    if(g.slice(0,2)==='x:') return r.getAttribute('data-region')===g.slice(2);
+    var i=+g, x=RT[i]; if(!x) return true;
+    return (RM[r.getAttribute('data-login')||'']||[]).indexOf(x.i)>=0;   // pertença (lib/regions.sh)
+  }
+  sel.addEventListener('change', apply);
+  return ok;
+}
+</script>
+<script>
+(function(){
+  var t=document.getElementById('runs'); if(!t) return;
+  var q=document.getElementById('fq');
+  var regionOk=treeFilterInit('runs','frg',apply);
+  function apply(){
+    var v=(q?q.value:'').toLowerCase();
+    Array.prototype.forEach.call(t.tBodies[0].rows,function(r){
+      var ok=regionOk(r) && (!v || r.textContent.toLowerCase().indexOf(v)>=0);
+      r.style.display=ok?'':'none';});
+  }
+  if(q) q.addEventListener('input',apply);
+  Array.prototype.forEach.call(t.tHead.rows[0].cells,function(th,i){
+    th.style.cursor='pointer';
+    th.addEventListener('click',function(){
+      var tb=t.tBodies[0], rows=Array.prototype.slice.call(tb.rows);
+      var dir=th.dataset.d==='a'?-1:1; th.dataset.d=dir>0?'a':'d';
+      rows.sort(function(a,b){
+        var x=a.cells[i].textContent,y=b.cells[i].textContent;
+        var nx=parseFloat(x),ny=parseFloat(y);
+        if(!isNaN(nx)&&!isNaN(ny))return dir*(nx-ny);
+        return dir*x.localeCompare(y);});
+      rows.forEach(function(r){tb.appendChild(r);});});});
+})();
+</script>
+<footer>Gerado em 23/12/2026 08:33 pelo MOJ — moj.naquadah.com.br</footer>
+</div>
+</body>
+</html>
