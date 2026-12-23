@@ -331,8 +331,10 @@ html, body {
 
 .mpdf-logo {
   display: block;
+  flex-shrink: 0;
   object-fit: contain;
   width: auto;
+  max-width: 90%;
 }
 
 .mpdf-logo.cover {
