@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Maratonas DF — Retrospectiva 2026</title>
   <meta name="description" content="Retrospectiva 2026 das competições de programação do grupo Maratonas DF.">
+  <script src="https://use.edgefonts.net/source-sans-pro:n2,i2,n3,i3,n4,i4,n6,i6,n7,i7,n9,i9;source-code-pro:n4,n7;volkhov.js"></script>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -16,7 +17,8 @@
     <!-- Slide 1: Capa -->
     <section class="slide active">
       <div class="slide-inner">
-        <span class="eyebrow">Maratonas DF · Edição Especial</span>
+        <div class="cover-brand">Maratonas DF</div>
+        <div class="cover-rule" aria-hidden="true"></div>
         <h1 class="hero-title">Retrospectiva 2026</h1>
         <p class="subtitle">
           Um ano inteiro de algoritmos, balões, madrugadas de treino e grandes momentos da
@@ -25,6 +27,7 @@
         <div class="logos-row">
           <div class="logo-chip lg"><img src="assets/logo-unb.png" alt="UnB"></div>
           <div class="logo-chip lg"><img src="assets/logo-ifb.png" alt="IFB"></div>
+          <div class="logo-chip lg"><img src="assets/logo-iesb.png" alt="IESB"></div>
           <div class="logo-chip lg"><img src="assets/maratona-logo.jpg" alt="SBC"></div>
         </div>
         <button class="start-btn" type="button" data-go="1">Começar retrospectiva →</button>
@@ -69,45 +72,61 @@
     <section class="slide">
       <div class="slide-inner">
         <span class="eyebrow">Calendário 2026</span>
-        <h2 class="slide-title">7 eventos ao longo do ano</h2>
-        <div class="timeline">
-          <div class="tl-item gold" data-go="4">
+        <h2 class="slide-title">Linha do Tempo 2026</h2>
+        <p class="note-small" style="margin-top:-0.8rem;">7 eventos locais/regionais + Maratona SBC 2026 — clique em qualquer evento para ir aos resultados</p>
+        <div class="cat-legend" aria-label="Legenda das categorias">
+          <span><i class="cat-swatch unb"></i>UnB (Seletiva e Maratona)</span>
+          <span><i class="cat-swatch ifb"></i>IFB</span>
+          <span><i class="cat-swatch sbc"></i>SBC</span>
+          <span><i class="cat-swatch cfp"></i>CFP (UnB)</span>
+        </div>
+        <div class="timeline" id="tlGrid">
+          <div class="tl-item sbc" data-go="4">
             <span class="tl-date">25/04/2026</span>
             <span class="tl-name">II Maratona SBC de Programação do Cerrado</span>
             <span class="tl-meta">50 equipes · 14 problemas</span>
           </div>
-          <div class="tl-item pink" data-go="5">
+          <div class="tl-item cfp" data-go="5">
             <span class="tl-date">13/06/2026</span>
             <span class="tl-name">VIII Competição Feminina de Programação da UnB</span>
             <span class="tl-meta">55 participantes · 10 problemas</span>
           </div>
-          <div class="tl-item teal" data-go="6">
+          <div class="tl-item ifb" data-go="6">
             <span class="tl-date">20/06/2026</span>
             <span class="tl-name">XI Maratona de Programação do IFB</span>
             <span class="tl-meta">32 equipes · 13 problemas</span>
           </div>
-          <div class="tl-item" data-go="7">
+          <div class="tl-item unb" data-go="7">
             <span class="tl-date">27/06/2026</span>
             <span class="tl-name">Seletiva UnB 2026</span>
             <span class="tl-meta">32 equipes · 15 problemas</span>
           </div>
-          <div class="tl-item purple" data-go="8">
+          <div class="tl-item sbc" data-go="11">
+            <span class="tl-date">29/08/2026</span>
+            <span class="tl-name">Maratona SBC 2026 · Fase Regional</span>
+            <span class="tl-meta">2.010 equipes · 4 vagas da UnB</span>
+          </div>
+          <div class="tl-item unb" data-go="8">
             <span class="tl-date">25/09/2026</span>
             <span class="tl-name">XIV Maratona UnB de Programação</span>
             <span class="tl-meta">53 equipes · 14 problemas</span>
           </div>
-          <div class="tl-item teal" data-go="9">
+          <div class="tl-item ifb" data-go="9">
             <span class="tl-date">17/10/2026</span>
             <span class="tl-name">I Maratona Padawan de Programação do IFB</span>
             <span class="tl-meta">17 equipes · 13 problemas</span>
           </div>
-          <div class="tl-item pink" data-go="10">
+          <div class="tl-item sbc" data-go="12">
+            <span class="tl-date">07/11/2026</span>
+            <span class="tl-name">Maratona SBC 2026 · Final &amp; LATAM</span>
+            <span class="tl-meta">1º lugar Brasil · 1º lugar LATAM</span>
+          </div>
+          <div class="tl-item cfp" data-go="10">
             <span class="tl-date">05/12/2026</span>
             <span class="tl-name">IX Competição Feminina de Programação da UnB</span>
             <span class="tl-meta">75 inscritas · 9 problemas</span>
           </div>
         </div>
-        <p class="note-small">Clique em qualquer evento para ir direto aos resultados</p>
       </div>
     </section>
 
@@ -116,21 +135,34 @@
       <div class="slide-inner">
         <span class="eyebrow teal">Estatísticas</span>
         <h2 class="slide-title">Submissões e participação</h2>
+        <div class="cat-legend" aria-label="Legenda das categorias">
+          <span><i class="cat-swatch unb"></i>UnB (Seletiva e Maratona)</span>
+          <span><i class="cat-swatch ifb"></i>IFB</span>
+          <span><i class="cat-swatch sbc"></i>SBC</span>
+          <span><i class="cat-swatch cfp"></i>CFP (UnB)</span>
+        </div>
         <div class="two-col-panels">
           <div class="chart-card">
             <h3>Submissões por evento</h3>
             <div class="chart-legend">
-              <span><i class="legend-dot" style="background: linear-gradient(90deg, #34d399, #2dd4bf);"></i>Aceitas (AC)</span>
-              <span><i class="legend-dot" style="background: rgba(129, 140, 248, 0.65);"></i>Total</span>
+              <span><i class="legend-dot" style="background: #343434;"></i>Aceitas (AC · tom forte)</span>
+              <span><i class="legend-dot" style="background: rgba(52, 52, 52, 0.3);"></i>Total (tom claro)</span>
             </div>
             <div id="runsChart"></div>
           </div>
           <div class="chart-card">
             <h3>Equipes / participantes</h3>
             <div class="chart-legend">
-              <span><i class="legend-dot" style="background: rgba(56, 189, 248, 0.65);"></i>Inscritas ou no placar final</span>
+              <span>Inscritas ou no placar final (cor por categoria)</span>
             </div>
             <div id="partChart"></div>
+          </div>
+        </div>
+        <div class="chart-card" style="border-top-color: var(--gold-border); background: var(--gold-bg);">
+          <h3>Maratona SBC 2026 (escala nacional e latino-americana)</h3>
+          <div class="event-stats" style="justify-content: flex-start; margin-top: 0.45rem;">
+            <span class="stat-pill"><strong>Regional (1ª Fase):</strong> 2.010 equipes (23 na sede DF) · <strong>5.138</strong>/15.953 AC (32,2%)</span>
+            <span class="stat-pill"><strong>Final Brasileira &amp; LATAM:</strong> 563 equipes (65 do Brasil · 4 da UnB) · <strong>6.195</strong> submissões</span>
           </div>
         </div>
       </div>
@@ -142,7 +174,7 @@
         <div class="event-head">
           <div class="logo-chip"><img src="assets/maratona-logo.jpg" alt="SBC"></div>
           <div>
-            <span class="eyebrow gold">25/04/2026</span>
+            <span class="eyebrow sbc">25/04/2026</span>
             <h2 class="slide-title" style="text-align:left;margin-top:.3rem;">II Maratona SBC do Cerrado</h2>
           </div>
         </div>
@@ -178,6 +210,9 @@
             <span class="team-members">Isabela Cunha Silva, Maria Eduarda Gomes Kuhn e Maria Rita Vieira Souza</span>
           </div>
         </div>
+        <p class="note-small">
+          <a href="https://danielsaad.com/maratona/blog/2026/04/26/2-mdp-cerrado-resultados.html" target="_blank" rel="noopener">Ver resultados completos e recursos →</a>
+        </p>
       </div>
     </section>
 
@@ -187,7 +222,7 @@
         <div class="event-head">
           <div class="logo-chip"><img src="assets/logo-unb.png" alt="UnB"></div>
           <div>
-            <span class="eyebrow pink">13/06/2026</span>
+            <span class="eyebrow cfp">13/06/2026</span>
             <h2 class="slide-title" style="text-align:left;margin-top:.3rem;">VIII Competição Feminina da UnB</h2>
           </div>
         </div>
@@ -219,6 +254,9 @@
             </ol>
           </div>
         </div>
+        <p class="note-small">
+          <a href="https://danielsaad.com/maratona/blog/2026/06/13/8-mfp-unb-resultados.html" target="_blank" rel="noopener">Ver resultados completos e recursos →</a>
+        </p>
       </div>
     </section>
 
@@ -228,7 +266,7 @@
         <div class="event-head">
           <div class="logo-chip"><img src="assets/logo-ifb.png" alt="IFB"></div>
           <div>
-            <span class="eyebrow teal">20/06/2026</span>
+            <span class="eyebrow ifb">20/06/2026</span>
             <h2 class="slide-title" style="text-align:left;margin-top:.3rem;">XI Maratona de Programação do IFB</h2>
           </div>
         </div>
@@ -264,6 +302,9 @@
             <span class="team-members">Nikolle dos Santos Licá, Adrielly Medeiros Nunes e Luisa Ribeiro de Oliveira</span>
           </div>
         </div>
+        <p class="note-small">
+          <a href="https://danielsaad.com/maratona/blog/2026/06/20/11-mdp-ifb-resultados.html" target="_blank" rel="noopener">Ver resultados completos e recursos →</a>
+        </p>
       </div>
     </section>
 
@@ -273,7 +314,7 @@
         <div class="event-head">
           <div class="logo-chip"><img src="assets/logo-unb.png" alt="UnB"></div>
           <div>
-            <span class="eyebrow">27/06/2026</span>
+            <span class="eyebrow unb">27/06/2026</span>
             <h2 class="slide-title" style="text-align:left;margin-top:.3rem;">Seletiva UnB 2026</h2>
           </div>
         </div>
@@ -309,6 +350,9 @@
             <span class="team-members">Adrielly Medeiros Nunes, Luisa Ribeiro de Oliveira e Nikolle dos Santos Licá</span>
           </div>
         </div>
+        <p class="note-small">
+          <a href="https://danielsaad.com/maratona/blog/2026/06/28/seletiva-unb-2026-resultados.html" target="_blank" rel="noopener">Ver resultados completos e recursos →</a>
+        </p>
       </div>
     </section>
 
@@ -318,7 +362,7 @@
         <div class="event-head">
           <div class="logo-chip"><img src="assets/logo-unb.png" alt="UnB"></div>
           <div>
-            <span class="eyebrow purple">25/09/2026</span>
+            <span class="eyebrow unb">25/09/2026</span>
             <h2 class="slide-title" style="text-align:left;margin-top:.3rem;">XIV Maratona UnB de Programação</h2>
           </div>
         </div>
@@ -354,6 +398,9 @@
             <span class="team-members">Adrielly Medeiros Nunes, Nikolle dos Santos Licá e Luisa Ribeiro de Oliveira</span>
           </div>
         </div>
+        <p class="note-small">
+          <a href="https://danielsaad.com/maratona/blog/2026/09/29/14-mdp-unb-resultados.html" target="_blank" rel="noopener">Ver resultados completos e recursos →</a>
+        </p>
       </div>
     </section>
 
@@ -363,7 +410,7 @@
         <div class="event-head">
           <div class="logo-chip"><img src="assets/logo-ifb.png" alt="IFB"></div>
           <div>
-            <span class="eyebrow teal">17/10/2026</span>
+            <span class="eyebrow ifb">17/10/2026</span>
             <h2 class="slide-title" style="text-align:left;margin-top:.3rem;">I Maratona Padawan do IFB</h2>
           </div>
         </div>
@@ -400,6 +447,9 @@
             <span class="team-members">Giovane Alves Leal, Ana Clara Matsui Soares e Gabriel Marcinoni Varão</span>
           </div>
         </div>
+        <p class="note-small">
+          <a href="https://danielsaad.com/maratona/blog/2026/10/19/1-mdp-padawan-ifb-resultados.html" target="_blank" rel="noopener">Ver resultados completos e recursos →</a>
+        </p>
       </div>
     </section>
 
@@ -409,7 +459,7 @@
         <div class="event-head">
           <div class="logo-chip"><img src="assets/logo-unb.png" alt="UnB"></div>
           <div>
-            <span class="eyebrow pink">05/12/2026</span>
+            <span class="eyebrow cfp">05/12/2026</span>
             <h2 class="slide-title" style="text-align:left;margin-top:.3rem;">IX Competição Feminina da UnB</h2>
           </div>
         </div>
@@ -439,6 +489,9 @@
             </ol>
           </div>
         </div>
+        <p class="note-small">
+          <a href="https://danielsaad.com/maratona/blog/2026/12/23/9-cfp-unb-resultados.html" target="_blank" rel="noopener">Ver resultados completos e recursos →</a>
+        </p>
       </div>
     </section>
 
@@ -448,7 +501,7 @@
         <div class="event-head">
           <div class="logo-chip"><img src="assets/maratona-logo.jpg" alt="Maratona SBC de Programação"></div>
           <div>
-            <span class="eyebrow">Maratona SBC 2026 · Parte 1 de 3</span>
+            <span class="eyebrow sbc">Maratona SBC 2026 · Parte 1 de 3</span>
             <h2 class="slide-title" style="text-align:left;margin-top:.3rem;">Fase Regional (1ª Fase)</h2>
           </div>
         </div>
@@ -500,37 +553,37 @@
         <div class="event-head">
           <div class="logo-chip"><img src="assets/maratona-logo.jpg" alt="Maratona SBC de Programação"></div>
           <div>
-            <span class="eyebrow gold">Maratona SBC 2026 · Parte 2 de 3</span>
+            <span class="eyebrow sbc">Maratona SBC 2026 · Parte 2 de 3</span>
             <h2 class="slide-title" style="text-align:left;margin-top:.3rem;">Fase Nacional — Final Brasileira</h2>
           </div>
         </div>
         <div class="event-stats">
           <span class="stat-pill"><strong>07/11/2026</strong> · Uberlândia/MG</span>
-          <span class="stat-pill"><strong>65</strong> equipes brasileiras</span>
-          <span class="stat-pill"><strong>1º lugar inédito</strong> para a UnB</span>
+          <span class="stat-pill"><strong>65</strong> equipes brasileiras · <strong>563</strong> na América Latina</span>
+          <span class="stat-pill"><strong>1º Brasil e 1º LATAM</strong> inédito</span>
           <span class="stat-pill"><strong>3</strong> vagas p/ Monterrey 2027</span>
         </div>
         <div class="podium-grid">
           <div class="podium-card p1">
-            <span class="place-badge">🥇 1º Lugar Brasil · Ouro</span>
+            <span class="place-badge">🥇 1º Brasil · 1º LATAM · Ouro</span>
             <span class="team-name">Flamengokart 8 Deluxe</span>
             <span class="team-school">UnB · 11 problemas (pen. 907)</span>
-            <span class="team-members">Campeão Brasileiro inédito e classificada para o ICPC Latin America Championship 2027 (Monterrey, México).</span>
+            <span class="team-members">Campeão Brasileiro e Latino-Americano inédito. Classificada para Monterrey 2027.</span>
           </div>
           <div class="podium-card p1">
-            <span class="place-badge">🥇 4º Lugar Brasil · Ouro</span>
+            <span class="place-badge">🥇 4º Brasil · 7º LATAM · Ouro</span>
             <span class="team-name">Abri a caixa e meu gato virou um WA</span>
             <span class="team-school">UnB · 10 problemas (pen. 966)</span>
             <span class="team-members">Medalha de ouro e classificada para o ICPC Latin America Championship 2027 (Monterrey, México).</span>
           </div>
           <div class="podium-card">
-            <span class="place-badge">22º Lugar Brasil</span>
+            <span class="place-badge">22º Brasil · 51º LATAM</span>
             <span class="team-name">Dedinhos Mágicos</span>
             <span class="team-school">UnB/FGA · 8 problemas (pen. 1056)</span>
             <span class="team-members">Representou o campus Gama (FCTE) na Final Brasileira.</span>
           </div>
           <div class="podium-card special">
-            <span class="place-badge">36º Lugar Brasil · Classificada</span>
+            <span class="place-badge">36º Brasil · 106º LATAM · Classificada</span>
             <span class="team-name">Escolher o Nome do Time é NP</span>
             <span class="team-school">UnB · 6 problemas (pen. 921)</span>
             <span class="team-members">Classificada para Monterrey 2027 (≥2 integrantes mulheres).</span>
@@ -548,7 +601,7 @@
         <div class="event-head">
           <div class="logo-chip"><img src="assets/maratona-logo.jpg" alt="Maratona SBC de Programação"></div>
           <div>
-            <span class="eyebrow pink">Maratona SBC 2026 · Parte 3 de 3</span>
+            <span class="eyebrow sbc">Maratona SBC 2026 · Parte 3 de 3</span>
             <h2 class="slide-title" style="text-align:left;margin-top:.3rem;">Fase Latino-Americana (ICPC 2026)</h2>
           </div>
         </div>
@@ -611,46 +664,59 @@
       </div>
     </section>
 
-    <!-- Slide 16: Autores & Encerramento -->
+    <!-- Slide 16: Autores -->
     <section class="slide">
       <div class="slide-inner">
         <span class="eyebrow purple">Quem faz acontecer</span>
         <h2 class="slide-title">29 autores de problemas em 2026</h2>
         <p class="note-small" style="margin-top:-0.8rem;">Clique em um autor para ver os problemas elaborados</p>
         <div class="author-cloud" id="authorCloud">
-          <button type="button" class="author-chip top" data-author="Daniel Saad">Daniel Saad <span class="author-count">12</span></button>
-          <button type="button" class="author-chip top" data-author="Edson Alves">Edson Alves <span class="author-count">11</span></button>
-          <button type="button" class="author-chip top" data-author="Alberto Neto">Alberto Neto <span class="author-count">8</span></button>
-          <button type="button" class="author-chip" data-author="Arthur Menezes Botelho">Arthur Menezes Botelho <span class="author-count">4</span></button>
-          <button type="button" class="author-chip" data-author="Guilherme Ramos">Guilherme Ramos <span class="author-count">4</span></button>
-          <button type="button" class="author-chip" data-author="Jeremias Moreira Gomes">Jeremias Moreira Gomes <span class="author-count">4</span></button>
-          <button type="button" class="author-chip" data-author="Igor Moura">Igor Moura <span class="author-count">3</span></button>
-          <button type="button" class="author-chip" data-author="João Carlos G. de Oliveira Filho">João Carlos G. de Oliveira Filho <span class="author-count">3</span></button>
-          <button type="button" class="author-chip" data-author="Ruan Petrus">Ruan Petrus <span class="author-count">3</span></button>
           <button type="button" class="author-chip" data-author="Adne Moretti">Adne Moretti <span class="author-count">2</span></button>
-          <button type="button" class="author-chip" data-author="Arthur D'Olival">Arthur D'Olival <span class="author-count">2</span></button>
-          <button type="button" class="author-chip" data-author="Caio Lima">Caio Lima <span class="author-count">2</span></button>
-          <button type="button" class="author-chip" data-author="Gabriel Xavier">Gabriel Xavier <span class="author-count">2</span></button>
-          <button type="button" class="author-chip" data-author="Gustavo Leal">Gustavo Leal <span class="author-count">2</span></button>
-          <button type="button" class="author-chip" data-author="José Leite">José Leite <span class="author-count">2</span></button>
           <button type="button" class="author-chip" data-author="Adrielly Medeiros Nunes">Adrielly Medeiros Nunes <span class="author-count">1</span></button>
+          <button type="button" class="author-chip" data-author="Alberto Neto">Alberto Neto <span class="author-count">8</span></button>
+          <button type="button" class="author-chip" data-author="Arthur D'Olival">Arthur D'Olival <span class="author-count">2</span></button>
+          <button type="button" class="author-chip" data-author="Arthur Menezes Botelho">Arthur Menezes Botelho <span class="author-count">4</span></button>
           <button type="button" class="author-chip" data-author="Bruno Ribas">Bruno Ribas <span class="author-count">1</span></button>
+          <button type="button" class="author-chip" data-author="Caio Lima">Caio Lima <span class="author-count">2</span></button>
           <button type="button" class="author-chip" data-author="Cauê de Macedo B. T. de Souza">Cauê de Macedo B. T. de Souza <span class="author-count">1</span></button>
+          <button type="button" class="author-chip" data-author="Daniel Saad">Daniel Saad <span class="author-count">12</span></button>
+          <button type="button" class="author-chip" data-author="Edson Alves">Edson Alves <span class="author-count">11</span></button>
           <button type="button" class="author-chip" data-author="Eduardo Freire">Eduardo Freire <span class="author-count">1</span></button>
           <button type="button" class="author-chip" data-author="Emerson Luiz Cruz Junior">Emerson Luiz Cruz Junior <span class="author-count">1</span></button>
           <button type="button" class="author-chip" data-author="Felipe Louza">Felipe Louza <span class="author-count">1</span></button>
+          <button type="button" class="author-chip" data-author="Gabriel Xavier">Gabriel Xavier <span class="author-count">2</span></button>
+          <button type="button" class="author-chip" data-author="Guilherme Ramos">Guilherme Ramos <span class="author-count">4</span></button>
+          <button type="button" class="author-chip" data-author="Gustavo Leal">Gustavo Leal <span class="author-count">2</span></button>
+          <button type="button" class="author-chip" data-author="Igor Moura">Igor Moura <span class="author-count">3</span></button>
+          <button type="button" class="author-chip" data-author="Jeremias Moreira Gomes">Jeremias Moreira Gomes <span class="author-count">4</span></button>
+          <button type="button" class="author-chip" data-author="João Carlos G. de Oliveira Filho">João Carlos G. de Oliveira Filho <span class="author-count">3</span></button>
+          <button type="button" class="author-chip" data-author="José Leite">José Leite <span class="author-count">2</span></button>
           <button type="button" class="author-chip" data-author="Lucas Sala">Lucas Sala <span class="author-count">1</span></button>
           <button type="button" class="author-chip" data-author="Luisa Ribeiro de Oliveira">Luisa Ribeiro de Oliveira <span class="author-count">1</span></button>
-          <button type="button" class="author-chip" data-author="Pedro Hendrique Braga">Pedro Hendrique Braga <span class="author-count">1</span></button>
+          <button type="button" class="author-chip" data-author="Pedro Henrique Braga">Pedro Henrique Braga <span class="author-count">1</span></button>
           <button type="button" class="author-chip" data-author="Pedro Pereira">Pedro Pereira <span class="author-count">1</span></button>
           <button type="button" class="author-chip" data-author="Rafael Okahara">Rafael Okahara <span class="author-count">1</span></button>
+          <button type="button" class="author-chip" data-author="Ruan Petrus">Ruan Petrus <span class="author-count">3</span></button>
           <button type="button" class="author-chip" data-author="Samuel Silveira">Samuel Silveira <span class="author-count">1</span></button>
           <button type="button" class="author-chip" data-author="Wilson Guimarães Neto">Wilson Guimarães Neto <span class="author-count">1</span></button>
           <button type="button" class="author-chip" data-author="Yuri Lavinas">Yuri Lavinas <span class="author-count">1</span></button>
         </div>
+      </div>
+    </section>
+
+    <!-- Slide 17: Agradecimento & Boas Festas -->
+    <section class="slide">
+      <div class="slide-inner">
+        <span class="eyebrow gold">Grupo Maratonas DF</span>
+        <h2 class="slide-title">Obrigado e Boas Festas!</h2>
         <p class="subtitle">
-          Obrigado a cada competidor, setter, revisor, staff e professor que manteve a comunidade
-          vibrando em 2026. Que venha <strong>2027</strong>!
+          Em nome de todo o <strong>grupo Maratonas DF</strong>, agradecemos a cada
+          <strong>participante</strong>, <strong>setter</strong> e integrante do <strong>staff</strong>
+          que tornou possível mais um ano inesquecível de competições, aprendizado e amizade.
+        </p>
+        <p class="subtitle">
+          Desejamos a todos excelentes festas, descanso merecido e um <strong>2027</strong> repleto
+          de muitos balões e <em>Accepted</em>!
         </p>
         <div class="closing-links">
           <a class="link-btn primary" href="https://danielsaad.com/maratona/competicoes-anteriores/" target="_blank" rel="noopener">Competições Anteriores</a>
@@ -665,7 +731,7 @@
     <button class="nav-btn" id="prevBtn" type="button">← Anterior</button>
     <div class="dots" id="dots"></div>
     <div class="controls-right">
-      <span class="counter" id="counter">1 / 16</span>
+      <span class="counter" id="counter">1 / 17</span>
       <button class="nav-btn" id="nextBtn" type="button">Próximo →</button>
     </div>
   </nav>

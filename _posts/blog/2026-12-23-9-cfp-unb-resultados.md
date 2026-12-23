@@ -38,7 +38,7 @@ Gostaríamos de compartilhar os resultados da **IX Competição Feminina de Prog
 - B) *Balada Sideral*: Rafael Okahara
 - C) *Ces sabem o perimetro?*: Cauê de Macedo Britto Trindade de Souza
 - D) *Depois das Oito Torres*: Adrielly Medeiros Nunes
-- E) *Crise de identidade visual*: Pedro Hendrique Braga da Silva
+- E) *Crise de identidade visual*: Pedro Henrique Braga da Silva
 - F) *Ficção Científica*: Luisa Ribeiro de Oliveira
 - G) *Problema em XORbita*: Samuel Silveira
 - H) *Viagens por Unova*: Arthur Menezes Botelho

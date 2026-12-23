@@ -3,13 +3,13 @@
   "use strict";
 
   const EVENT_DATA = [
-    { name: "II MDP Cerrado", short: "25/04", runs: 687, ac: 259, participants: 50, kind: "equipes" },
-    { name: "VIII CFP UnB", short: "13/06", runs: 462, ac: 216, participants: 55, kind: "participantes" },
-    { name: "XI MDP IFB", short: "20/06", runs: 417, ac: 151, participants: 32, kind: "equipes" },
-    { name: "Seletiva UnB", short: "27/06", runs: 542, ac: 216, participants: 32, kind: "equipes" },
-    { name: "XIV MDP UnB", short: "25/09", runs: 650, ac: 187, participants: 53, kind: "equipes" },
-    { name: "I MDP Padawan", short: "17/10", runs: 226, ac: 80, participants: 17, kind: "equipes" },
-    { name: "IX CFP UnB", short: "05/12", runs: 383, ac: 154, participants: 75, kind: "inscritas" }
+    { name: "II MDP Cerrado", short: "25/04", cat: "sbc", runs: 687, ac: 259, participants: 50, kind: "equipes" },
+    { name: "VIII CFP UnB", short: "13/06", cat: "cfp", runs: 462, ac: 216, participants: 55, kind: "participantes" },
+    { name: "XI MDP IFB", short: "20/06", cat: "ifb", runs: 417, ac: 151, participants: 32, kind: "equipes" },
+    { name: "Seletiva UnB", short: "27/06", cat: "unb", runs: 542, ac: 216, participants: 32, kind: "equipes" },
+    { name: "XIV MDP UnB", short: "25/09", cat: "unb", runs: 650, ac: 187, participants: 53, kind: "equipes" },
+    { name: "I MDP Padawan", short: "17/10", cat: "ifb", runs: 226, ac: 80, participants: 17, kind: "equipes" },
+    { name: "IX CFP UnB", short: "05/12", cat: "cfp", runs: 383, ac: 154, participants: 75, kind: "inscritas" }
   ];
 
   const BALLOON_COLORS = [
@@ -72,8 +72,8 @@
       const acPct = (d.ac / maxRuns * 100).toFixed(1);
       const rate = Math.round((d.ac / d.runs) * 100);
       return `
-        <div class="bar-row" title="${d.name}: ${d.ac} aceitas de ${d.runs} submissões (${rate}%)">
-          <div class="bar-label">${d.name}</div>
+        <div class="bar-row ${d.cat}" title="${d.name}: ${d.ac} aceitas de ${d.runs} submissões (${rate}%)">
+          <div class="bar-label"><i class="cat-swatch ${d.cat}"></i>${d.name}</div>
           <div class="bar-track">
             <div class="bar-total" data-w="${totPct}" style="width: 0%"></div>
             <div class="bar-ac" data-w="${acPct}" style="width: 0%"></div>
@@ -90,10 +90,10 @@
     target.innerHTML = EVENT_DATA.map(d => {
       const pct = (d.participants / maxP * 100).toFixed(1);
       return `
-        <div class="bar-row" title="${d.name}: ${d.participants} ${d.kind}">
-          <div class="bar-label">${d.name}</div>
+        <div class="bar-row ${d.cat}" title="${d.name}: ${d.participants} ${d.kind}">
+          <div class="bar-label"><i class="cat-swatch ${d.cat}"></i>${d.name}</div>
           <div class="bar-track">
-            <div class="bar-total" data-w="${pct}" style="width: 0%"></div>
+            <div class="bar-solid" data-w="${pct}" style="width: 0%"></div>
           </div>
           <div class="bar-val"><strong>${d.participants}</strong> ${d.kind === "equipes" ? "eq." : "part."}</div>
         </div>`;
@@ -290,7 +290,7 @@
     "Adrielly Medeiros Nunes": [
       { letter: "D", title: "Depois das Oito Torres", event: "IX Competição Feminina da UnB" }
     ],
-    "Pedro Hendrique Braga": [
+    "Pedro Henrique Braga": [
       { letter: "E", title: "Crise de identidade visual", event: "IX Competição Feminina da UnB" }
     ],
     "Luisa Ribeiro de Oliveira": [
