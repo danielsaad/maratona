@@ -4,12 +4,12 @@
 
   const EVENT_DATA = [
     { name: "II MDP Cerrado", short: "25/04", cat: "sbc", runs: 687, ac: 259, participants: 50, kind: "equipes" },
-    { name: "VIII CFP UnB", short: "13/06", cat: "cfp", runs: 462, ac: 216, participants: 55, kind: "participantes" },
+    { name: "VIII CFP UnB", short: "13/06", cat: "cfp", runs: 462, ac: 216, participants: 54, kind: "participantes" },
     { name: "XI MDP IFB", short: "20/06", cat: "ifb", runs: 417, ac: 151, participants: 32, kind: "equipes" },
     { name: "Seletiva UnB", short: "27/06", cat: "unb", runs: 542, ac: 216, participants: 32, kind: "equipes" },
     { name: "XIV MDP UnB", short: "25/09", cat: "unb", runs: 650, ac: 187, participants: 53, kind: "equipes" },
     { name: "I MDP Padawan", short: "17/10", cat: "ifb", runs: 226, ac: 80, participants: 17, kind: "equipes" },
-    { name: "IX CFP UnB", short: "05/12", cat: "cfp", runs: 383, ac: 154, participants: 75, kind: "inscritas" }
+    { name: "IX CFP UnB", short: "05/12", cat: "cfp", runs: 383, ac: 154, participants: 43, kind: "participantes" }
   ];
 
   const BALLOON_COLORS = [
@@ -86,18 +86,29 @@
   function renderPartChart() {
     const target = document.getElementById("partChart");
     if (!target) return;
-    const maxP = Math.max(...EVENT_DATA.map(d => d.participants));
-    target.innerHTML = EVENT_DATA.map(d => {
-      const pct = (d.participants / maxP * 100).toFixed(1);
+    const teams = EVENT_DATA.filter(d => d.kind === "equipes");
+    const indiv = EVENT_DATA.filter(d => d.kind !== "equipes");
+    const maxTeams = Math.max(...teams.map(d => d.participants));
+    const maxIndiv = Math.max(...indiv.map(d => d.participants));
+
+    const renderRows = (list, maxVal, unit) => list.map(d => {
+      const pct = (d.participants / maxVal * 100).toFixed(1);
       return `
         <div class="bar-row ${d.cat}" title="${d.name}: ${d.participants} ${d.kind}">
           <div class="bar-label"><i class="cat-swatch ${d.cat}"></i>${d.name}</div>
           <div class="bar-track">
             <div class="bar-solid" data-w="${pct}" style="width: 0%"></div>
           </div>
-          <div class="bar-val"><strong>${d.participants}</strong> ${d.kind === "equipes" ? "eq." : "part."}</div>
+          <div class="bar-val"><strong>${d.participants}</strong> ${unit}</div>
         </div>`;
     }).join("");
+
+    target.innerHTML = `
+      <div class="chart-subhead">Competições em equipe</div>
+      ${renderRows(teams, maxTeams, "eq.")}
+      <div class="chart-subhead" style="margin-top:0.85rem;">Competições femininas (individuais)</div>
+      ${renderRows(indiv, maxIndiv, "part.")}
+    `;
   }
 
   function animateBars(slide) {
@@ -308,6 +319,75 @@
   const modalProblems = document.getElementById("modalProblems");
   const modalClose = document.getElementById("modalClose");
 
+  const MOJ_IDS = {
+    // XIV Maratona UnB (14)
+    "XIV Maratona UnB|A": "mdp-unb-xiv#arvore-6-7",
+    "XIV Maratona UnB|B": "mdp-unb-xiv#perfect-numbers",
+    "XIV Maratona UnB|C": "mdp-unb-xiv#campinho",
+    "XIV Maratona UnB|D": "mdp-unb-xiv#venician-ordered-set",
+    "XIV Maratona UnB|E": "mdp-unb-xiv#string-matchings",
+    "XIV Maratona UnB|F": "mdp-unb-xiv#fada-quadrada",
+    "XIV Maratona UnB|G": "mdp-unb-xiv#grande-desastre",
+    "XIV Maratona UnB|H": "mdp-unb-xiv#edson-1421",
+    "XIV Maratona UnB|I": "mdp-unb-xiv#edson-1425",
+    "XIV Maratona UnB|J": "mdp-unb-xiv#jogo-da-memoria",
+    "XIV Maratona UnB|K": "mdp-unb-xiv#colisao",
+    "XIV Maratona UnB|L": "mdp-unb-xiv#super-dash",
+    "XIV Maratona UnB|M": "mdp-unb-xiv#multiplicar-e-somar",
+    "XIV Maratona UnB|N": "mdp-unb-xiv#nome-usuario",
+    // I Maratona Padawan do IFB (13)
+    "I Maratona Padawan do IFB|A": "1-mdp-padawan-ifb#alpinismo",
+    "I Maratona Padawan do IFB|B": "1-mdp-padawan-ifb#bodybuilder",
+    "I Maratona Padawan do IFB|C": "1-mdp-padawan-ifb#criptografia",
+    "I Maratona Padawan do IFB|D": "1-mdp-padawan-ifb#danca-das-cadeiras",
+    "I Maratona Padawan do IFB|E": "1-mdp-padawan-ifb#estrategia-de-pneus",
+    "I Maratona Padawan do IFB|F": "1-mdp-padawan-ifb#foos-contra-fighters",
+    "I Maratona Padawan do IFB|G": "1-mdp-padawan-ifb#guerra-nas-estrelas",
+    "I Maratona Padawan do IFB|H": "1-mdp-padawan-ifb#hertz-pra-todos",
+    "I Maratona Padawan do IFB|I": "1-mdp-padawan-ifb#indo-a-uberlandia",
+    "I Maratona Padawan do IFB|J": "1-mdp-padawan-ifb#juntando-os-digitos",
+    "I Maratona Padawan do IFB|K": "1-mdp-padawan-ifb#kernel",
+    "I Maratona Padawan do IFB|L": "1-mdp-padawan-ifb#leitura-de-relatorios",
+    "I Maratona Padawan do IFB|M": "1-mdp-padawan-ifb#mentalista",
+    // IX Competição Feminina da UnB (9)
+    "IX Competição Feminina da UnB|A": "cfp-unb-9#apollo",
+    "IX Competição Feminina da UnB|B": "cfp-unb-9#balada-sideral",
+    "IX Competição Feminina da UnB|C": "cfp-unb-9#ces-sabem-o-perimetro",
+    "IX Competição Feminina da UnB|D": "cfp-unb-9#depois-das-oito-torres",
+    "IX Competição Feminina da UnB|E": "cfp-unb-9#crise-de-identidade-visual",
+    "IX Competição Feminina da UnB|F": "cfp-unb-9#ficcao-cientifica",
+    "IX Competição Feminina da UnB|G": "cfp-unb-9#problema-em-xorbita",
+    "IX Competição Feminina da UnB|H": "cfp-unb-9#tree-5-paths",
+    "IX Competição Feminina da UnB|I": "cfp-unb-9#asteroides"
+  };
+
+  const EVENT_LINKS = {
+    "II Maratona SBC do Cerrado": {
+      cf: letter => `https://codeforces.com/group/btcK4I5D5f/contest/689113/problem/${letter}`,
+      stmt: () => "https://danielsaad.com/maratona/assets/2-mdp-cerrado/caderno-2-mdp-cerrado.pdf"
+    },
+    "XI Maratona do IFB": {
+      cf: letter => `https://codeforces.com/group/btcK4I5D5f/contest/699730/problem/${letter}`,
+      stmt: () => "https://danielsaad.com/maratona/assets/11-mdp-ifb/caderno-11-mdp-ifb.pdf"
+    },
+    "Seletiva UnB 2026": {
+      cf: letter => `https://codeforces.com/group/btcK4I5D5f/contest/699730/problem/${letter}`,
+      stmt: () => "https://danielsaad.com/maratona/assets/seletiva-unb-2026/caderno-seletiva-unb-2026.pdf"
+    },
+    "XIV Maratona UnB": {
+      moj: letter => `https://moj.naquadah.com.br/treino/problema/?id=${encodeURIComponent(MOJ_IDS["XIV Maratona UnB|" + letter])}`,
+      stmt: letter => `https://danielsaad.com/maratona/assets/14-mdp-unb/statements/${letter}.html`
+    },
+    "I Maratona Padawan do IFB": {
+      moj: letter => `https://moj.naquadah.com.br/treino/problema/?id=${encodeURIComponent(MOJ_IDS["I Maratona Padawan do IFB|" + letter])}`,
+      stmt: letter => `https://danielsaad.com/maratona/assets/1-mdp-padawan-ifb/relatorio-1_mdp_padawan_ifb/statements/${letter}.html`
+    },
+    "IX Competição Feminina da UnB": {
+      moj: letter => `https://moj.naquadah.com.br/treino/problema/?id=${encodeURIComponent(MOJ_IDS["IX Competição Feminina da UnB|" + letter])}`,
+      stmt: letter => `https://danielsaad.com/maratona/assets/9-cfp-unb/relatorio-ix-cfp-unb/statements/${letter}.html`
+    }
+  };
+
   function openAuthorModal(name) {
     const list = AUTHOR_PROBLEMS[name];
     if (!list || !authorModal) return;
@@ -315,14 +395,28 @@
     modalAuthorCount.textContent = list.length === 1
       ? "1 problema elaborado em 2026"
       : `${list.length} problemas elaborados em 2026`;
-    modalProblems.innerHTML = list.map(p => `
+    modalProblems.innerHTML = list.map(p => {
+      const cfg = EVENT_LINKS[p.event] || {};
+      const actions = [];
+      if (cfg.moj) {
+        actions.push(`<a class="prob-link moj" href="${cfg.moj(p.letter)}" target="_blank" rel="noopener">MOJ ↗</a>`);
+      }
+      if (cfg.cf) {
+        actions.push(`<a class="prob-link cf" href="${cfg.cf(p.letter)}" target="_blank" rel="noopener">Codeforces ↗</a>`);
+      }
+      if (cfg.stmt) {
+        actions.push(`<a class="prob-link" href="${cfg.stmt(p.letter)}" target="_blank" rel="noopener">Enunciado ↗</a>`);
+      }
+      return `
       <div class="prob-item">
         <span class="prob-letter">${p.letter}</span>
         <div class="prob-info">
           <span class="prob-name">${p.title}</span>
           <span class="prob-event">${p.event}</span>
         </div>
-      </div>`).join("");
+        <div class="prob-actions">${actions.join("")}</div>
+      </div>`;
+    }).join("");
     authorModal.classList.add("open");
     authorModal.setAttribute("aria-hidden", "false");
     modalClose.focus();

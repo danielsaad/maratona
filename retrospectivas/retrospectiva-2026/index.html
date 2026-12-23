@@ -17,7 +17,7 @@
     <!-- Slide 1: Capa -->
     <section class="slide active">
       <div class="slide-inner">
-        <div class="cover-brand">Maratonas DF</div>
+        <img class="mpdf-logo cover" src="assets/assinatura-vertical-cubo.png" alt="Maratona de Programação do Distrito Federal — MPDF">
         <div class="cover-rule" aria-hidden="true"></div>
         <h1 class="hero-title">Retrospectiva 2026</h1>
         <p class="subtitle">
@@ -52,9 +52,9 @@
             <div class="kpi-sub">Elaborados pela comunidade</div>
           </div>
           <div class="kpi-card">
-            <div class="kpi-num pink" data-count="314">314</div>
+            <div class="kpi-num pink" data-count="281">281</div>
             <div class="kpi-label">Participações</div>
-            <div class="kpi-sub">184 equipes + 130 individuais</div>
+            <div class="kpi-sub">184 equipes + 97 individuais</div>
           </div>
           <div class="kpi-card">
             <div class="kpi-num ok" data-count="3367">3.367</div>
@@ -68,11 +68,11 @@
       </div>
     </section>
 
-    <!-- Slide 3: Linha do Tempo -->
+    <!-- Slide 3: 2026 em Eventos -->
     <section class="slide">
       <div class="slide-inner">
         <span class="eyebrow">Calendário 2026</span>
-        <h2 class="slide-title">Linha do Tempo 2026</h2>
+        <h2 class="slide-title">2026 em Eventos</h2>
         <p class="note-small" style="margin-top:-0.8rem;">7 eventos locais/regionais + Maratona SBC 2026 — clique em qualquer evento para ir aos resultados</p>
         <div class="cat-legend" aria-label="Legenda das categorias">
           <span><i class="cat-swatch unb"></i>UnB (Seletiva e Maratona)</span>
@@ -89,7 +89,7 @@
           <div class="tl-item cfp" data-go="5">
             <span class="tl-date">13/06/2026</span>
             <span class="tl-name">VIII Competição Feminina de Programação da UnB</span>
-            <span class="tl-meta">55 participantes · 10 problemas</span>
+            <span class="tl-meta">54 participantes · 10 problemas</span>
           </div>
           <div class="tl-item ifb" data-go="6">
             <span class="tl-date">20/06/2026</span>
@@ -118,13 +118,13 @@
           </div>
           <div class="tl-item sbc" data-go="12">
             <span class="tl-date">07/11/2026</span>
-            <span class="tl-name">Maratona SBC 2026 · Final &amp; LATAM</span>
+            <span class="tl-name">Maratona SBC 2026 · Final Brasileira</span>
             <span class="tl-meta">1º lugar Brasil · 1º lugar LATAM</span>
           </div>
           <div class="tl-item cfp" data-go="10">
             <span class="tl-date">05/12/2026</span>
             <span class="tl-name">IX Competição Feminina de Programação da UnB</span>
-            <span class="tl-meta">75 inscritas · 9 problemas</span>
+            <span class="tl-meta">43 participantes · 9 problemas</span>
           </div>
         </div>
       </div>
@@ -151,9 +151,9 @@
             <div id="runsChart"></div>
           </div>
           <div class="chart-card">
-            <h3>Equipes / participantes</h3>
+            <h3>Participação (equipes e individuais)</h3>
             <div class="chart-legend">
-              <span>Inscritas ou no placar final (cor por categoria)</span>
+              <span>Escalas separadas: em equipe vs. competições femininas individuais</span>
             </div>
             <div id="partChart"></div>
           </div>
@@ -184,7 +184,7 @@
           <span class="stat-pill"><strong>687</strong> submissões</span>
           <span class="stat-pill"><strong>259</strong> aceitas (37,7%)</span>
         </div>
-        <div class="podium-grid">
+        <div class="podium-grid top5">
           <div class="podium-card p1">
             <span class="place-badge">🥇 1º Lugar</span>
             <span class="team-name">O time de cima é ruim! ops, não tem...</span>
@@ -202,6 +202,18 @@
             <span class="team-name">Brasília Military Middle School 2017</span>
             <span class="team-school">UnB</span>
             <span class="team-members">Arthur Menezes Botelho, Luiz Eduardo Pereira dos Reis e Henrique Quirino de Oliveira</span>
+          </div>
+          <div class="podium-card">
+            <span class="place-badge">4º Lugar</span>
+            <span class="team-name">Monkeys: simulada maluca team 69</span>
+            <span class="team-school">UFG</span>
+            <span class="team-members">Danilo Lourenço Macedo Dias, Felipe do Espírito Santo Sabino e Wevton Junior Fagundes Santana</span>
+          </div>
+          <div class="podium-card">
+            <span class="place-badge">5º Lugar</span>
+            <span class="team-name">abs(cinema)</span>
+            <span class="team-school">UnB</span>
+            <span class="team-members">Cauê de Macedo Britto Trindade de Sousa, João Vítor Fonseca Pimenta e Caleb Martim de Oliveira</span>
           </div>
           <div class="podium-card special">
             <span class="place-badge">🏆 Melhor Equipe Feminina</span>
@@ -227,7 +239,7 @@
           </div>
         </div>
         <div class="event-stats">
-          <span class="stat-pill"><strong>55</strong> participantes (15 EM · 40 ES)</span>
+          <span class="stat-pill"><strong>54</strong> participantes no placar (de 55 logins)</span>
           <span class="stat-pill"><strong>10</strong> problemas</span>
           <span class="stat-pill"><strong>462</strong> submissões</span>
           <span class="stat-pill"><strong>216</strong> aceitas (46,8%)</span>
@@ -276,7 +288,7 @@
           <span class="stat-pill"><strong>417</strong> submissões</span>
           <span class="stat-pill"><strong>151</strong> aceitas (36,2%)</span>
         </div>
-        <div class="podium-grid">
+        <div class="podium-grid top5">
           <div class="podium-card p1">
             <span class="place-badge">🥇 1º Lugar</span>
             <span class="team-name">py.sandu mma experts carona da silva mauro patrão opala 6 cilindros</span>
@@ -294,6 +306,18 @@
             <span class="team-name">"dá console.log() ai"</span>
             <span class="team-school">IFB/CTAG</span>
             <span class="team-members">Igor de Oliveira Moura, Gabriel Cesar Silvino Xavier e Arthur Andrade D'Olival</span>
+          </div>
+          <div class="podium-card">
+            <span class="place-badge">4º Lugar</span>
+            <span class="team-name">TR22 PARADORA</span>
+            <span class="team-school">UnB/FCTE</span>
+            <span class="team-members">Joao Victor da Silva Batista de Farias, Natan da Cruz Almeida e Paulo Henrique Lamounier Dantas</span>
+          </div>
+          <div class="podium-card">
+            <span class="place-badge">5º Lugar</span>
+            <span class="team-name">Ah, eu não quero aveia, eu quero Nescau Ball....</span>
+            <span class="team-school">IFB/CTAG</span>
+            <span class="team-members">Caio Lauro de Lima, Luma da Silva Bergmann e Yuri Daniel Moreira Gomes</span>
           </div>
           <div class="podium-card special">
             <span class="place-badge">🏆 Melhor Equipe Feminina</span>
@@ -324,7 +348,7 @@
           <span class="stat-pill"><strong>542</strong> submissões</span>
           <span class="stat-pill"><strong>216</strong> aceitas (39,9%)</span>
         </div>
-        <div class="podium-grid">
+        <div class="podium-grid top5">
           <div class="podium-card p1">
             <span class="place-badge">🥇 1º Lugar</span>
             <span class="team-name">Flamengokart 8 Deluxe</span>
@@ -342,6 +366,18 @@
             <span class="team-name">abs(cinema)</span>
             <span class="team-school">UnB/Darcy</span>
             <span class="team-members">João Vítor Fonseca Pimenta, Caleb Martim de Oliveira e Cauê de Macedo Britto Trindade de Sousa</span>
+          </div>
+          <div class="podium-card">
+            <span class="place-badge">4º Lugar</span>
+            <span class="team-name">Dedinhos magicos</span>
+            <span class="team-school">UnB/FCTE</span>
+            <span class="team-members">Pedro Teixeira Moriel Sanchez, Yogi Nam de Souza Barbosa e Marcos Vinícius Gündel da Silva</span>
+          </div>
+          <div class="podium-card">
+            <span class="place-badge">5º Lugar</span>
+            <span class="team-name">Ipê == teste de daltonismo</span>
+            <span class="team-school">UnB/Darcy</span>
+            <span class="team-members">Pedro Avila Beneveli, Iasmim de Queiroz Freitas e Emerson Luiz Cruz Junior</span>
           </div>
           <div class="podium-card special">
             <span class="place-badge">🏆 Melhor Equipe Feminina</span>
@@ -372,7 +408,7 @@
           <span class="stat-pill"><strong>650</strong> submissões</span>
           <span class="stat-pill"><strong>187</strong> aceitas (28,8%)</span>
         </div>
-        <div class="podium-grid">
+        <div class="podium-grid top5">
           <div class="podium-card p1">
             <span class="place-badge">🥇 1º Lugar</span>
             <span class="team-name">Praise the Sonic</span>
@@ -390,6 +426,18 @@
             <span class="team-name">Morangos do Amor</span>
             <span class="team-school">PUC-GO</span>
             <span class="team-members">Allann Cintra, João Guilherme e Matheus Campos</span>
+          </div>
+          <div class="podium-card">
+            <span class="place-badge">4º Lugar</span>
+            <span class="team-name">Alunos da Dra. Quirino</span>
+            <span class="team-school">UnB/Darcy</span>
+            <span class="team-members">Luiz Eduardo Pereira dos Reis, Henrique Quirino de Oliveira e Giovana Carmo Rosa</span>
+          </div>
+          <div class="podium-card">
+            <span class="place-badge">5º Lugar</span>
+            <span class="team-name">Herobrine</span>
+            <span class="team-school">PUC-GO</span>
+            <span class="team-members">Lorenzo Oliveira Maciel, Eduardo Valcacer Coelho e Fernando Augusto Gonçalves de Lacerda</span>
           </div>
           <div class="podium-card special">
             <span class="place-badge">🏆 Melhor Equipe Feminina</span>
@@ -420,7 +468,7 @@
           <span class="stat-pill"><strong>226</strong> submissões</span>
           <span class="stat-pill"><strong>80</strong> aceitas (35,4%)</span>
         </div>
-        <div class="podium-grid">
+        <div class="podium-grid top5">
           <div class="podium-card p1">
             <span class="place-badge">🥇 1º Lugar</span>
             <span class="team-name">scnaf("Hello, World!").,</span>
@@ -438,6 +486,18 @@
             <span class="team-name">Edson, me nota.</span>
             <span class="team-school">CED 04</span>
             <span class="team-members">Samuel Gonçalves de Oliveira e Eduardo Custodio Freitas</span>
+          </div>
+          <div class="podium-card">
+            <span class="place-badge">4º Lugar</span>
+            <span class="team-name">Gulosinhos</span>
+            <span class="team-school">UnB/FCTE</span>
+            <span class="team-members">Guilherme Henrique Alves Costa, Giovanna Liberato Raulino e Enriko de Santana Barbosa</span>
+          </div>
+          <div class="podium-card">
+            <span class="place-badge">5º Lugar</span>
+            <span class="team-name">Eficiência O(Vscode travou de novo obrigado microsoft por essa IDE)</span>
+            <span class="team-school">UnB/Darcy</span>
+            <span class="team-members">Matheus Costa Giuvenduto, João Marcos Torres e Sofia Mamede Lima</span>
           </div>
           <div class="podium-card special">
             <span class="place-badge">🏅 Destaques</span>
@@ -464,7 +524,7 @@
           </div>
         </div>
         <div class="event-stats">
-          <span class="stat-pill"><strong>75</strong> inscritas (43 no placar)</span>
+          <span class="stat-pill"><strong>43</strong> participantes (13 EM · 30 ES)</span>
           <span class="stat-pill"><strong>9</strong> problemas</span>
           <span class="stat-pill"><strong>383</strong> submissões</span>
           <span class="stat-pill"><strong>154</strong> aceitas (40,2%)</span>
@@ -501,7 +561,7 @@
         <div class="event-head">
           <div class="logo-chip"><img src="assets/maratona-logo.jpg" alt="Maratona SBC de Programação"></div>
           <div>
-            <span class="eyebrow sbc">Maratona SBC 2026 · Parte 1 de 3</span>
+            <span class="eyebrow sbc">Maratona SBC 2026 · Parte 1 de 2</span>
             <h2 class="slide-title" style="text-align:left;margin-top:.3rem;">Fase Regional (1ª Fase)</h2>
           </div>
         </div>
@@ -553,7 +613,7 @@
         <div class="event-head">
           <div class="logo-chip"><img src="assets/maratona-logo.jpg" alt="Maratona SBC de Programação"></div>
           <div>
-            <span class="eyebrow sbc">Maratona SBC 2026 · Parte 2 de 3</span>
+            <span class="eyebrow sbc">Maratona SBC 2026 · Parte 2 de 2</span>
             <h2 class="slide-title" style="text-align:left;margin-top:.3rem;">Fase Nacional — Final Brasileira</h2>
           </div>
         </div>
@@ -595,54 +655,7 @@
       </div>
     </section>
 
-    <!-- Slide 14: Maratona SBC 2026 — Fase Latino-Americana -->
-    <section class="slide">
-      <div class="slide-inner">
-        <div class="event-head">
-          <div class="logo-chip"><img src="assets/maratona-logo.jpg" alt="Maratona SBC de Programação"></div>
-          <div>
-            <span class="eyebrow sbc">Maratona SBC 2026 · Parte 3 de 3</span>
-            <h2 class="slide-title" style="text-align:left;margin-top:.3rem;">Fase Latino-Americana (ICPC 2026)</h2>
-          </div>
-        </div>
-        <div class="event-stats">
-          <span class="stat-pill"><strong>07/11/2026</strong> · 563 equipes na América Latina</span>
-          <span class="stat-pill"><strong>6.195</strong> submissões</span>
-          <span class="stat-pill"><strong>UnB Campeã Latino-Americana</strong></span>
-        </div>
-        <div class="podium-grid">
-          <div class="podium-card p1">
-            <span class="place-badge">🏆 1º Lugar LATAM</span>
-            <span class="team-name">Flamengokart 8 Deluxe</span>
-            <span class="team-school">UnB · 11 problemas (pen. 907)</span>
-            <span class="team-members">Classificada p/ 2027 ICPC Latin America Championship (Monterrey, México · 13–17/07/2027).</span>
-          </div>
-          <div class="podium-card p2">
-            <span class="place-badge">7º Lugar LATAM</span>
-            <span class="team-name">Abri a caixa e meu gato virou um WA</span>
-            <span class="team-school">UnB · 10 problemas (pen. 966)</span>
-            <span class="team-members">Classificada p/ 2027 ICPC Latin America Championship (Monterrey, México · 13–17/07/2027).</span>
-          </div>
-          <div class="podium-card">
-            <span class="place-badge">51º Lugar LATAM</span>
-            <span class="team-name">Dedinhos Mágicos</span>
-            <span class="team-school">UnB/FGA · 8 problemas (pen. 1056)</span>
-            <span class="team-members">Top 10% entre 563 equipes da América Latina.</span>
-          </div>
-          <div class="podium-card special">
-            <span class="place-badge">106º Lugar LATAM · Classificada</span>
-            <span class="team-name">Escolher o Nome do Time é NP</span>
-            <span class="team-school">UnB · 6 problemas (pen. 921)</span>
-            <span class="team-members">Classificada p/ Monterrey 2027 (≥2 integrantes mulheres).</span>
-          </div>
-        </div>
-        <p class="note-small">
-          Placar oficial: <a href="https://scorelatam.naquadah.com.br/latam-2026/" target="_blank" rel="noopener" style="color:var(--accent);">scorelatam.naquadah.com.br/latam-2026</a>
-        </p>
-      </div>
-    </section>
-
-    <!-- Slide 15: Coordenação dos Eventos Locais -->
+    <!-- Slide 14: Coordenação dos Eventos Locais -->
     <section class="slide">
       <div class="slide-inner">
         <span class="eyebrow teal">Comissão Organizadora</span>
@@ -704,10 +717,10 @@
       </div>
     </section>
 
-    <!-- Slide 17: Agradecimento & Boas Festas -->
+    <!-- Slide 16: Agradecimento & Boas Festas -->
     <section class="slide">
       <div class="slide-inner">
-        <span class="eyebrow gold">Grupo Maratonas DF</span>
+        <img class="mpdf-logo closing" src="assets/assinatura-vertical-cubo.png" alt="Maratona de Programação do Distrito Federal — MPDF">
         <h2 class="slide-title">Obrigado e Boas Festas!</h2>
         <p class="subtitle">
           Em nome de todo o <strong>grupo Maratonas DF</strong>, agradecemos a cada
@@ -731,7 +744,7 @@
     <button class="nav-btn" id="prevBtn" type="button">← Anterior</button>
     <div class="dots" id="dots"></div>
     <div class="controls-right">
-      <span class="counter" id="counter">1 / 17</span>
+      <span class="counter" id="counter">1 / 16</span>
       <button class="nav-btn" id="nextBtn" type="button">Próximo →</button>
     </div>
   </nav>

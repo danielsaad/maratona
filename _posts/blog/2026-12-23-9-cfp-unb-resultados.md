@@ -50,3 +50,5 @@ Gostaríamos de compartilhar os resultados da **IX Competição Feminina de Prog
 - [Caderno de Problemas (PT)]({{site.url}}/assets/9-cfp-unb/relatorio-ix-cfp-unb/documentos/contest.pt.pdf)
 - [Editorial (PT)]({{site.url}}/assets/9-cfp-unb/relatorio-ix-cfp-unb/documentos/editorial.pt.pdf)
 - [Estatísticas]({{site.url}}/assets/9-cfp-unb/relatorio-ix-cfp-unb/statistics.html)
+- [Participação Virtual](https://moj.naquadah.com.br/treino/virtual/?c=ix-cfp-unb)
+- [Treino Livre: MOJ](https://moj.naquadah.com.br/treino/?searchcol=cfp-unb-9)

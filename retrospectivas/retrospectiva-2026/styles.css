@@ -329,6 +329,21 @@ html, body {
   margin: -0.6rem 0 -0.2rem;
 }
 
+.mpdf-logo {
+  display: block;
+  object-fit: contain;
+  width: auto;
+}
+
+.mpdf-logo.cover {
+  height: clamp(130px, 22vh, 210px);
+  margin-bottom: 0.1rem;
+}
+
+.mpdf-logo.closing {
+  height: clamp(120px, 20vh, 185px);
+}
+
 /* Typography matching .entry-title (Volkhov italic) */
 h1.hero-title {
   font-family: var(--alt-font);
@@ -590,6 +605,22 @@ h2.slide-title {
   gap: 0.85rem;
 }
 
+.podium-grid.top5 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media (max-width: 900px) {
+  .podium-grid.top5 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 620px) {
+  .podium-grid.top5 {
+    grid-template-columns: 1fr;
+  }
+}
+
 .podium-card {
   background: var(--card);
   border: 1px solid var(--card-border);
@@ -753,6 +784,17 @@ h2.slide-title {
   font-size: 0.82rem;
   color: var(--muted);
   margin-bottom: 0.85rem;
+}
+
+.chart-subhead {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  margin-bottom: 0.45rem;
+  padding-bottom: 0.2rem;
+  border-bottom: 1px solid #eeeeee;
 }
 
 .legend-dot {
@@ -1027,6 +1069,56 @@ span.author-chip:hover {
   display: flex;
   flex-direction: column;
   min-width: 0;
+  flex: 1;
+}
+
+.prob-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  justify-content: flex-end;
+  flex-shrink: 0;
+}
+
+.prob-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.22rem 0.52rem;
+  border-radius: 2px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-decoration: none;
+  border: 1px solid var(--card-border);
+  background: #ffffff;
+  color: #222222;
+  white-space: nowrap;
+  transition: background 0.14s ease, border-color 0.14s ease;
+}
+
+.prob-link:hover {
+  background: #222222;
+  border-color: #222222;
+  color: #ffffff;
+}
+
+.prob-link.moj {
+  border-color: #15803d;
+  color: #15803d;
+}
+
+.prob-link.moj:hover {
+  background: #15803d;
+  color: #ffffff;
+}
+
+.prob-link.cf {
+  border-color: #1d4ed8;
+  color: #1d4ed8;
+}
+
+.prob-link.cf:hover {
+  background: #1d4ed8;
+  color: #ffffff;
 }
 
 .prob-name {

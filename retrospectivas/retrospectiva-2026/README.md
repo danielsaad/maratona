@@ -4,7 +4,7 @@ Site estático e autocontido (HTML, CSS e JS puros, sem dependências externas) 
 
 ## Estrutura
 
-- `index.html` — apresentação em 17 slides (capa, números, linha do tempo, gráficos, resultados dos 7 eventos, Maratona SBC 2026 em 3 partes, coordenação local, autores de problemas e boas festas)
+- `index.html` — apresentação em 16 slides (capa, números, 2026 em eventos, gráficos, resultados dos 7 eventos, Maratona SBC 2026 em 2 partes, coordenação local, autores de problemas e boas festas)
 - `styles.css` — layout responsivo com tema escuro, balões animados e suporte a impressão/PDF
 - `script.js` — navegação por clique, teclado (`←`/`→`, `Espaço`, `Home`/`End`), toque (swipe) e gráficos animados
 - `assets/` — logos locais (UnB, IFB e SBC)
